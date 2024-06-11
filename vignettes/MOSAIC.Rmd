@@ -189,13 +189,18 @@ You can use inbuilt bootstrapping functions to estimate the uncertainty around t
 bi.fit.cc=bootstrap_individuals_coanc_curves(acoancs, dr, alpha) # bootstrap a distribution of coancestry curves
 hist(unlist(bi.fit.cc$boot.gens)) # histogram of the distribution 
 ```  
+A bimodal distribution can occur as some individuals may have fewer ancestry switches than expected. 
+\
+ 
+-----------
 
-Another method is to bootstrap over all chromosomes (mixed across individuals) as this is the real unit of sampling. This is slower as the coancestry curves need to be refitted based on the localanc estimates:
+Another method is to bootstrap over all chromosomes (mixed across individuals) as this is the real unit of sampling. This is far slower as the coancestry curves need to be refitted based on the localanc estimates:
 ```{r, fig.height=2.2}
 bc.fit.cc=bootstrap_chromosomes_coanc_curves(acoancs, dr, localanc, alpha) # bootstrap a distribution of coancestry curves
 hist(unlist(bc.fit.cc$boot.gens)) # histogram of the distribution 
 ```  
 
+This is a tighter distribution around the generations value used to simulate the admixed individuals. 
 \
  
 -----------
