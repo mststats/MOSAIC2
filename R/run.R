@@ -18,7 +18,7 @@ run_mosaic=function(target,datasource,chrnos,A,NUMI,pops=NULL,mask=NULL,PLOT=TRU
   if (!is.null(init.Mu)) {
     if (ncol(init.Mu)!=A)
       stop(paste("There should be A columns of Mu. You have provided", ncol(init.Mu), "columns for", A, "ancestries"))
-    if (!all.equal(colSums(init.Mu),rep(1,A), tolerance=0.01)) 
+    if (!isTRUE(all.equal(colSums(init.Mu),rep(1,A), tolerance=0.01)))
       warning("########## column sums of Mu must all be one: rescaling supplied values ##########", immediate.=TRUE)
     init.Mu=t(t(init.Mu)/colSums(init.Mu))
   }
