@@ -16,21 +16,21 @@ hapsfile=paste0(argv$haps_stem,chrno,argv$haps_end)
 inds.data=argv$samples 
 pathout=argv$pathout 
 
-shapeithaps=read.table(file.path(pathin,hapsfile))
-S=nrow(shapeithaps)
-NN=ncol(shapeithaps)
-locs=shapeithaps[,3]
-rsids=shapeithaps[,2]
-
-# now read in population information
-allpops=read.table(file.path(pathin,inds.data),header=FALSE)
-# now reduce to parts we need
+# read in population information
+allpops=read.table(file.path(pathin,inds.data),header=FALSE,skip=2) # skip the header and the 0 0 0 line
+keep=(!is.na(allpops[,1]))
+allpops=allpops[keep,] # remove those with no population label
 pops=as.character(unique(allpops[,1]))
-keep=rep(TRUE,nrow(allpops)); # remove none to start
-keep=which(keep)
-allpops=allpops[keep,]
 write.table(allpops[,c(1,2,3)],file=file.path(pathout,"sample.names"),row.names=FALSE,col.names=FALSE,quote=FALSE)
 hap.pops=rep(allpops[,1],each=2)
+
+haps.keep=rowSums(expand.grid(c(0,0.5), which(keep)-1))*2+1
+col.classes=c(rep("character",5),rep("NULL",length(keep)*2));col.classes[5+haps.keep]="integer"
+shapeithaps=read.table(file.path(pathin,hapsfile),colClasses=col.classes) # remove haps without a population label
+S=nrow(shapeithaps)
+NN=ncol(shapeithaps)-5
+locs=shapeithaps[,3]
+rsids=shapeithaps[,2]
 
 # create list to store populations
 for (i in 1:length(pops)) {
