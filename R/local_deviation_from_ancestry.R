@@ -62,7 +62,7 @@ plot_deviation=function(mean.deviation, chrnos=1:length(mean.deviation), g.loc=s
     lines(g.loc[[tch]]+add.loc[tch], nlp[[tch]],col=cols[tch%%2+1])
     mtext(chrnos[tch],side=1,at=mean(g.loc[[tch]])+add.loc[tch],col=cols[tch%%2+1],cex=1.2,line=1.2)
   }
-  abline(h=-log10(0.05/length(g.loc[[ch]]))) # adjusted for genomewide multiple testing
+  abline(h=-log10(0.05/sum(add.loc))) # adjusted for genomewide multiple testing
 }
 #plot_deviation(meandeviation)
 
