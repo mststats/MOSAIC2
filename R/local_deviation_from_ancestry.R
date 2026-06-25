@@ -64,6 +64,6 @@ plot_deviation=function(mean.deviation, chrnos=1:length(mean.deviation), g.loc=s
   }
   abline(h=-log10(0.05/sum(add.loc))) # adjusted for genomewide multiple testing
 }
-#plot_deviation(meandeviation)
+#plot_deviation(meandeviation, chrnos=18:19, g.loc=g.loc) # for chromosomes 18:19 localanc example
 
 
