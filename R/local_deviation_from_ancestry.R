@@ -31,7 +31,7 @@ calc.mean.deviations=function(deviations, w.a, haps=1:dim(deviations[[1]])[1]) {
 #meandeviation=calc.mean.deviations(all.deviations, w.a)
 
 # function to plot the deviation along a chromosome
-plot_deviation=function(mean.deviation, chrnos=1:length(mean.deviation), g.loc=sapply(sapply(mean.deviation,length), seq_len)) {
+plot_deviation=function(mean.deviation, chrnos=1:length(mean.deviation), g.loc=lapply(sapply(mean.deviation,length), seq_len)) {
   sd.dev=sd(unlist(mean.deviation))
   mm=mean(unlist(mean.deviation))
   lims=mm+c(-1,1)*2*sd.dev
