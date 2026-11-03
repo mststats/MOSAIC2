@@ -16,6 +16,9 @@ deviation=function(local.anc) {
 }
 #all.deviations=deviation(localanc) # deviation from each anc a for each ind along each chromosome
 
+# alternatively could calculate probability of local ancs as Multinomial with genome-wide 
+# ancestry proportions as the probability parameter for each individual. 
+
 # function to calculate discordance relative to different ancestries w.a
 calc.mean.deviations=function(deviations, w.a, haps=1:dim(deviations[[1]])[1]) {
   nchrnos=length(deviations)
@@ -23,7 +26,7 @@ calc.mean.deviations=function(deviations, w.a, haps=1:dim(deviations[[1]])[1]) {
   NUMI=length(haps)
   ans=lapply(1:nchrnos, function(ch) {
     idx_grid=expand.grid(row=haps, col=1:G[[ch]])
-    idx_grid$d3=w.a[idx_grid$row]
+    idx_grid$d3=w.a # [idx_grid$row] # wtf
     colMeans(matrix(deviations[[ch]][as.matrix(idx_grid)], nrow=NUMI, ncol=G[ch]))
   })
   return(ans)
@@ -31,7 +34,7 @@ calc.mean.deviations=function(deviations, w.a, haps=1:dim(deviations[[1]])[1]) {
 #meandeviation=calc.mean.deviations(all.deviations, w.a)
 
 # function to plot the deviation along a chromosome
-plot_deviation=function(mean.deviation, chrnos=1:length(mean.deviation), g.loc=lapply(sapply(mean.deviation,length), seq_len)) {
+plot_deviation=function(mean.deviation, chrnos=1:length(mean.deviation), g.loc=sapply(sapply(mean.deviation,length), seq_len)) {
   sd.dev=sd(unlist(mean.deviation))
   mm=mean(unlist(mean.deviation))
   lims=mm+c(-1,1)*2*sd.dev
@@ -53,7 +56,7 @@ plot_deviation=function(mean.deviation, chrnos=1:length(mean.deviation), g.loc=l
   
   nlp=NULL
   for (tch in 1:nchrno) {
-    nlp[[tch]]=vapply(1:G[tch],function(g) -log10(1-pnorm(abs(mean.deviation[[tch]][g]),mm,sd.dev)),0)
+    nlp[[tch]]=vapply(1:G[tch],function(g) -log10(1-pnorm(abs(mean.deviation[[tch]][g]),mm,sd.dev)),0) # normal approximation
     nlp[[tch]][is.infinite(nlp[[tch]])]=20 # if too far out
   }
   pYLIM_all=range(unlist(nlp))
