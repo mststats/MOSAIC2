@@ -5,6 +5,11 @@
 
 using namespace Rcpp;
 
+#ifdef RCPP_USE_GLOBAL_ROSTREAM
+Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
+Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
+#endif
+
 // cppbackward
 void cppbackward(int k, int NUMA, int maxdonors, bool THIN, int NUMP, int L, int gl, int gu, int G, NumericVector transitions, List UMATCH, int max_umatch_size, List dw, List tw, IntegerVector gobs, NumericVector mutmat, int maxmiss, IntegerVector label, IntegerVector kndonors, IntegerVector donates, IntegerVector donatesr, IntegerVector flips, NumericVector backs, NumericVector scalefactor);
 RcppExport SEXP _MOSAIC_cppbackward(SEXP kSEXP, SEXP NUMASEXP, SEXP maxdonorsSEXP, SEXP THINSEXP, SEXP NUMPSEXP, SEXP LSEXP, SEXP glSEXP, SEXP guSEXP, SEXP GSEXP, SEXP transitionsSEXP, SEXP UMATCHSEXP, SEXP max_umatch_sizeSEXP, SEXP dwSEXP, SEXP twSEXP, SEXP gobsSEXP, SEXP mutmatSEXP, SEXP maxmissSEXP, SEXP labelSEXP, SEXP kndonorsSEXP, SEXP donatesSEXP, SEXP donatesrSEXP, SEXP flipsSEXP, SEXP backsSEXP, SEXP scalefactorSEXP) {
@@ -197,6 +202,38 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cppviterbi
+List cppviterbi(int k, int NUMA, int maxdonors, bool THIN, int NUMP, int kLL, int L, int G, NumericVector transitions, List UMATCH, int max_umatch_size, List dw, List tw, IntegerVector gobs, NumericVector mutmat, int maxmiss, NumericVector initProb, IntegerVector label, IntegerVector kndonors, IntegerVector donates, IntegerVector donatesl, IntegerVector flips);
+RcppExport SEXP _MOSAIC_cppviterbi(SEXP kSEXP, SEXP NUMASEXP, SEXP maxdonorsSEXP, SEXP THINSEXP, SEXP NUMPSEXP, SEXP kLLSEXP, SEXP LSEXP, SEXP GSEXP, SEXP transitionsSEXP, SEXP UMATCHSEXP, SEXP max_umatch_sizeSEXP, SEXP dwSEXP, SEXP twSEXP, SEXP gobsSEXP, SEXP mutmatSEXP, SEXP maxmissSEXP, SEXP initProbSEXP, SEXP labelSEXP, SEXP kndonorsSEXP, SEXP donatesSEXP, SEXP donateslSEXP, SEXP flipsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type k(kSEXP);
+    Rcpp::traits::input_parameter< int >::type NUMA(NUMASEXP);
+    Rcpp::traits::input_parameter< int >::type maxdonors(maxdonorsSEXP);
+    Rcpp::traits::input_parameter< bool >::type THIN(THINSEXP);
+    Rcpp::traits::input_parameter< int >::type NUMP(NUMPSEXP);
+    Rcpp::traits::input_parameter< int >::type kLL(kLLSEXP);
+    Rcpp::traits::input_parameter< int >::type L(LSEXP);
+    Rcpp::traits::input_parameter< int >::type G(GSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type transitions(transitionsSEXP);
+    Rcpp::traits::input_parameter< List >::type UMATCH(UMATCHSEXP);
+    Rcpp::traits::input_parameter< int >::type max_umatch_size(max_umatch_sizeSEXP);
+    Rcpp::traits::input_parameter< List >::type dw(dwSEXP);
+    Rcpp::traits::input_parameter< List >::type tw(twSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type gobs(gobsSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type mutmat(mutmatSEXP);
+    Rcpp::traits::input_parameter< int >::type maxmiss(maxmissSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type initProb(initProbSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type label(labelSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type kndonors(kndonorsSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type donates(donatesSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type donatesl(donateslSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type flips(flipsSEXP);
+    rcpp_result_gen = Rcpp::wrap(cppviterbi(k, NUMA, maxdonors, THIN, NUMP, kLL, L, G, transitions, UMATCH, max_umatch_size, dw, tw, gobs, mutmat, maxmiss, initProb, label, kndonors, donates, donatesl, flips));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_MOSAIC_cppbackward", (DL_FUNC) &_MOSAIC_cppbackward, 24},
@@ -206,6 +243,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_MOSAIC_cppforward", (DL_FUNC) &_MOSAIC_cppforward, 27},
     {"_MOSAIC_cppprobs", (DL_FUNC) &_MOSAIC_cppprobs, 25},
     {"_MOSAIC_cppswitches", (DL_FUNC) &_MOSAIC_cppswitches, 21},
+    {"_MOSAIC_cppviterbi", (DL_FUNC) &_MOSAIC_cppviterbi, 22},
     {NULL, NULL, 0}
 };
 

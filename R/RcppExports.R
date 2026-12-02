@@ -29,3 +29,7 @@ cppswitches <- function(k, NUMA, maxdonors, THIN, NUMP, G, NL, label, sumfors, b
     .Call(`_MOSAIC_cppswitches`, k, NUMA, maxdonors, THIN, NUMP, G, NL, label, sumfors, backs, transitions, flips, mutmat, maxmiss, UMATCH, max_umatch_size, dw, tw, gobs, kndonors, donates)
 }
 
+cppviterbi <- function(k, NUMA, maxdonors, THIN, NUMP, kLL, L, G, transitions, UMATCH, max_umatch_size, dw, tw, gobs, mutmat, maxmiss, initProb, label, kndonors, donates, donatesl, flips) {
+    .Call(`_MOSAIC_cppviterbi`, k, NUMA, maxdonors, THIN, NUMP, kLL, L, G, transitions, UMATCH, max_umatch_size, dw, tw, gobs, mutmat, maxmiss, initProb, label, kndonors, donates, donatesl, flips)
+}
+
