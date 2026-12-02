@@ -190,9 +190,8 @@ run_mosaic=function(target,datasource,chrnos,A,NUMI,pops=NULL,mask=NULL,PLOT=TRU
   if (target=="simulated") tmp=get_localanc(NUMP, nchrno, max.donors, donates, donatesl, donatesr, transitions, umatch, maxmatchsize, d.w, t.w, 
 					    gobs, mutmat, maxmiss, initProb, label, ndonors, flips, HPC, G, A, kLL, NUMA, NUMI, t.g.true_anc=g.true_anc)
   localanc=tmp$localanc
-  tmp2=get_viterbi(NUMP, nchrno, max.donors, donates, donatesl, NUMA, A, G, kLL, transitions, umatch, maxmatchsize, d.w, t.w, gobs,
+  viterbi=get_viterbi(NUMP, nchrno, max.donors, donates, donatesl, NUMA, A, G, kLL, transitions, umatch, maxmatchsize, d.w, t.w, gobs,
 		      mutmat, maxmiss, initProb, label, ndonors, flips, HPC)
-  viterbi=tmp2$tmp # most likely path 
   if (target=="simulated") 
     g.true_anc=tmp$g.true_anc
 
@@ -249,11 +248,11 @@ run_mosaic=function(target,datasource,chrnos,A,NUMI,pops=NULL,mask=NULL,PLOT=TRU
   }
 
   if (return.res & target!="simulated")
-    return(list(g.loc=g.loc,localanc=localanc,logfile=logfile,final.flips=final.flips,dr=dr,A=A,kLL=kLL,NUMP=NUMP,NN=NN,NL=NL,label=label,chrnos=chrnos,
+    return(list(g.loc=g.loc,localanc=localanc,viterbi=viterbi,logfile=logfile,final.flips=final.flips,dr=dr,A=A,kLL=kLL,NUMP=NUMP,NN=NN,NL=NL,label=label,chrnos=chrnos,
 		NUMA=NUMA,NUMI=NUMI,GpcM=GpcM,PI=PI,lambda=lambda,alpha=alpha,Mu=Mu,theta=theta,rho=rho,acoancs=acoancs,target=target,
 		prop.don=prop.don,max.donors=max.donors,all_Fst=all_Fst))
   if (return.res & target=="simulated")
-    return(list(g.loc=g.loc,localanc=localanc,logfile=logfile,g.true_anc=g.true_anc,final.flips=final.flips,dr=dr,A=A,kLL=kLL,NUMP=NUMP,NN=NN,NL=NL,label=label,chrnos=chrnos,
+    return(list(g.loc=g.loc,localanc=localanc,viterbi=viterbi,logfile=logfile,g.true_anc=g.true_anc,final.flips=final.flips,dr=dr,A=A,kLL=kLL,NUMP=NUMP,NN=NN,NL=NL,label=label,chrnos=chrnos,
 		NUMA=NUMA,NUMI=NUMI,GpcM=GpcM,PI=PI,lambda=lambda,alpha=alpha,Mu=Mu,theta=theta,rho=rho,acoancs=acoancs,target=target,
 		prop.don=prop.don,max.donors=max.donors,all_Fst=all_Fst))
 }

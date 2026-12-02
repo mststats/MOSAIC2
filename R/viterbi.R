@@ -46,5 +46,11 @@ get_viterbi<-function(t.NUMP, t.nchrno, t.max.donors, t.donates, t.donatesl, t.N
     }
     ans[[ch]]<-tmp
   }
+  tmp=list(); for (ch in 1:t.nchrno) {
+    tmp[[ch]]=array(0,c(t.A,2*t.NUMI,t.G[ch]))
+    for (i in 1:(t.NUMI*2)) 
+      for (a in 1:t.A) 
+	tmp[[ch]][a,i,]=1*(ans[[ch]][[i]]$anc==a)}
+  ans=tmp # note this overwrites which individual and panel are copied as well as the log-probability
   return(ans)
 }
