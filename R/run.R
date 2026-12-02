@@ -190,8 +190,8 @@ run_mosaic=function(target,datasource,chrnos,A,NUMI,pops=NULL,mask=NULL,PLOT=TRU
   if (target=="simulated") tmp=get_localanc(NUMP, nchrno, max.donors, donates, donatesl, donatesr, transitions, umatch, maxmatchsize, d.w, t.w, 
 					    gobs, mutmat, maxmiss, initProb, label, ndonors, flips, HPC, G, A, kLL, NUMA, NUMI, t.g.true_anc=g.true_anc)
   localanc=tmp$localanc
-  tmp2=get_viterbi(NUMP, nchrno, max.donors, donates, donatesl, donatesr, transitions, umatch, maxmatchsize, d.w, t.w, 
-		   gobs, mutmat, maxmiss, initProb, label, ndonors, flips, HPC, G, A, kLL, NUMA, NUMI)
+  tmp2=get_viterbi(NUMP, nchrno, max.donors, donates, donatesl, NUMA, A, G, kLL, transitions, umatch, maxmatchsize, d.w, t.w, gobs,
+		      mutmat, maxmiss, initProb, label, ndonors, flips, HPC)
   viterbi=tmp2$tmp # most likely path 
   if (target=="simulated") 
     g.true_anc=tmp$g.true_anc
