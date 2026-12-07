@@ -1,48 +1,40 @@
 # function to simulate admixed genomes at a fixed number of generations ago from different donor genomes
 admix_genomes=function(t.chrnos, t.ch, t.NUMI, t.NUMP, t.KNOWN, t.NN, t.multipanels, t.A, t.S, t.G, t.nl, t.kLL, t.NL, 
-		       t.sim.alpha, t.sim.lambda, t.rates, t.g.map, t.dr, t.resultsdir, prop.missing=0,verbose=TRUE) {
+                       t.sim.alpha, t.sim.lambda, t.rates, t.g.map, t.dr, t.resultsdir, prop.missing=0,verbose=TRUE) {
   if (verbose) cat("creating admixed Chr ", t.chrnos[t.ch], "\n", sep="")
 
-  d.w.ch=t.w.ch=list(u=list(),w=list())
   t.NUMA=2*t.NUMI
-  Y<-matrix(NA, t.NUMA, t.S[t.ch])
+  Y<-matrix(NA_integer_, t.NUMA, t.S[t.ch])
   true_anc.ch<-array(0,c(t.A,t.NUMA,t.S[t.ch]))
 
-  # or simulate all breakpoints along all target chromosomes; then advance along positions, assigning last used donor to next breakpoint. 
   for (k in (t.NUMP+(1:t.NUMA))) # these are the admixed target haplotypes
   {
     tmpk=which({1:t.NN}[!t.KNOWN]==k)
     tmp=cumsum(c(1,ifelse((0:tmpk)%%2==0,1,3)))[tmpk]
     haps2=c(tmp,tmp+2) # the +2 ensures we don't use 2 haps from same donor ind
     ind=as.integer((tmpk+1)/2)
-    tmps=0 # start at left of chromosome
-    #tmp2k=tmpk # start with same index as the target
+    tmps=0L # start at left of chromosome
     tmp2k=haps2[1] # start with double the index of the target minus 1
     while (tmps[length(tmps)]<t.S[t.ch]) # while still in this chromosome
     {
+      prev_pos <- tmps[length(tmps)]
       tmpia<-sample(1:t.A,1,prob=t.sim.alpha[[ind]]) # sample an ancestry 
       chunklengthM=rexp(1,t.sim.lambda[[ind]]) # in Morgans as per HapMix
       chunklengthM=round(chunklengthM/t.dr)*t.dr # to the nearest gridpoint
-      RHS=which.min(abs(t.rates[tmps[length(tmps)]+1]+chunklengthM-t.rates)) # in units of the rates map; match to the genetic loci we have
+      RHS=which.min(abs(t.rates[prev_pos+1L]+chunklengthM-t.rates)) # in units of the rates map; match to the genetic loci we have
       # make sure all SNPs later assigned to this gridpoint are switched together by taking rightmost SNP on this gridpoint
       RHS=max(which(t.g.map==t.g.map[RHS]))
-      if (RHS==(t.S[t.ch]-1)) RHS=t.S[t.ch] # required as sometimes there's a gap of zero appended to the rates
+      if (RHS <= prev_pos) RHS <- max(which(t.g.map == t.g.map[prev_pos + 1L])) # guarantee forward progress
+      if (RHS==(t.S[t.ch]-1L)) RHS=t.S[t.ch] # required as sometimes there's a gap of zero appended to the rates
       tmps=c(tmps, RHS)
       tmpil<-t.kLL+tmpia # use one panel in each anc
-      l<-(tmps[length(tmps)-1]+1):(tmps[length(tmps)]) # vector of the markers in this ancestry window
-      #cat(l[1],l[length(l)],"\n");readline()
+      l<-(prev_pos+1L):RHS # vector of the markers in this ancestry window
       true_anc.ch[tmpia,tmpk,l]<-1 # write new true ancestry
-      #tmp2k=(tmp2k+1-1)%%t.NUMA+2 # this adds 2 to tmp2k then shifts back to 1:t.NUMA; the 2 avoids haps of same donor ind 
-      #tmp2k=(tmp2k+1-1)%%(t.NUMA*2)+2 # this adds one to tmp2k then shifts back to 1:(t.NUMA*2)
       tmp2k=haps2[haps2!=tmp2k] # use 2 donors per target; switch to one not last used
       Y[tmpk,l]<-suppressWarnings(as.integer(t.multipanels[[tmpil]][l,tmp2k]))
     }
   }
-  tY=t(Y)
-  tY[is.na(tY)]="?"
-  write.table(tY,file=file.path(t.resultsdir,paste0("simulatedgenofile.",t.chrnos[t.ch])),row.names=FALSE,col.names=FALSE,sep="",quote=FALSE) # write out admixed individuals
-  rm(tY)
-  # add missing values
+  # add missing values before writing simulatedgenofile so disk output matches in-memory Y
   if (prop.missing>0)
   {
     H=ifelse(t.NUMA>1, 2, 1)
@@ -51,33 +43,21 @@ admix_genomes=function(t.chrnos, t.ch, t.NUMI, t.NUMP, t.KNOWN, t.NN, t.multipan
       tmp=sample(1:t.S[t.ch],t.S[t.ch]*prop.missing) # both haps of an ind always missing together
       for (h in 1:H) 
       {
-	k=(ind-1)*2+h
-	Y[k,tmp]=NA # missing values indicated with a NA
+        k=(ind-1)*2+h
+        Y[k,tmp]=NA_integer_ # missing values indicated with NA
       }
     }
   }
+  tY=t(Y)
+  tY_char <- matrix(as.character(tY), nrow=nrow(tY), ncol=ncol(tY))
+  tY_char[is.na(tY_char)]="?"
+  write.table(tY_char,file=file.path(t.resultsdir,paste0("simulatedgenofile.",t.chrnos[t.ch])),row.names=FALSE,col.names=FALSE,sep="",quote=FALSE) # write out admixed individuals
+  rm(tY_char)
 
-  k=1
-  for (l in 1:t.kLL)
-  {
-    # do donors
-    for (n in 1:t.NL[l])
-    {
-      tmpY<-suppressWarnings(as.integer(t.multipanels[[l]][,n]))
-      d.w.ch=cpp_unique_haps(tmpY,k,t.S[t.ch],t.G[t.ch],t.g.map-1,max(table(t.g.map)),d.w.ch)
-      k<-k+1 # go to next one next
-    }
-    # now do targets
-  }
-
-  # now do targets
-  l=t.kLL+1
-  k=1
-  for (n in 1:t.NL[l])
-  {
-    t.w.ch=cpp_unique_haps(Y[k,],k,t.S[t.ch],t.G[t.ch],t.g.map-1,max(table(t.g.map)),t.w.ch)
-    k<-k+1 # go to next one next
-  }
+  donor_mat <- do.call(cbind, lapply(1:t.kLL, function(l) t.multipanels[[l]][, seq_len(t.NL[l]), drop = FALSE]))
+  d.w.ch <- cpp_unique_haps_mat(donor_mat, t.G[t.ch], t.g.map - 1L)
+  t.w.ch <- cpp_unique_haps_mat(tY, t.G[t.ch], t.g.map - 1L)
+  rm(donor_mat, tY)
   return(list(d.w.ch=d.w.ch, t.w.ch=t.w.ch, true_anc.ch=true_anc.ch))
 }
 
@@ -103,13 +83,11 @@ create_sim=function(t.NUMI, t.A, t.o.lambda, mixers, t.panels, ratios=c(rdirichl
       sim.alpha[[ind]][remanc]=0
       if (t.A>2)
       {
-	# never have ancs 1 and 2 both present
-	if (sim.alpha[[ind]][1]) sim.alpha[[ind]][2]=0; if (sim.alpha[[ind]][2]) sim.alpha[[ind]][1]=0 
+        # never have ancs 1 and 2 both present
+        if (sim.alpha[[ind]][1]) sim.alpha[[ind]][2]=0
       }
       sim.alpha[[ind]]=sim.alpha[[ind]]/sum(sim.alpha[[ind]])
-    } # remove first anc from first ind
-    #for (ind in (1:t.NUMI)[-fewer_ancs]) # make those with this first anc only have a little
-    #  {sim.alpha[[ind]][1]=0.1;sim.alpha[[ind]]=sim.alpha[[ind]]/sum(sim.alpha[[ind]])} # remove first anc from first ind
+    }
   }
   # will take in multipanels and simulates admixed individuals using the first panel in each anc
   # check that the supplied panels to mix are indeed members of panels 

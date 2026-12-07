@@ -6,7 +6,7 @@ fmutmat<-function(theta, A, maxmiss, maxmatch)
   for(l in 1:A) 
     for (i in 1:(maxmiss+1)) # +1 to include 0
       for (j in 1:(maxmatch+1)) # +1 to include 0
-        mutmat[l,i,j]=exp(ltheta[l]*(i-1)+lmtheta[l]*(j-1)) # theta^y + (1-theta)^(1-y)
+        mutmat[l,i,j]=exp(ltheta[l]*(i-1)+lmtheta[l]*(j-1)) # theta^y * (1-theta)^(1-y)
   mutmat[is.nan(mutmat)]=0 # in case of empty ancestries
   mutmat
 }
@@ -50,7 +50,6 @@ setup_data_etc=function(t.NUMI,t.target,t.chrnos,t.pops,A,datasource,EM,gens,rat
   REPS=ifelse(EM, REPS, 1) # no need for more than 1 if no EM parameter changes
   t.nchrno=length(t.chrnos)
   ans=list() # build a list to store resulting data, parameters, etc
-  S<-rep(NaN,t.nchrno) # if no limit is set
   # some defaults will get returned also
   ans$resultsdir=resultsdir
   ans$PHASE=PHASE
@@ -70,9 +69,8 @@ setup_data_etc=function(t.NUMI,t.target,t.chrnos,t.pops,A,datasource,EM,gens,rat
   ans$eps.lower=eps.lower
   ans$min.bg=min.bg
   ans$max.bg=max.bg
-  if (t.nchrno==22) ans$samp_chrnos=c(1,3,7,10,15,17) # indices of chromosomes used in no-ancestry initial fit; swap for contiguous 5Mb blocks of all chromosomes?
-  if (t.nchrno!=22) ans$samp_chrnos=t.chrnos[1:5] # just use first 5
-  if (length(ans$samp_chrnos)>t.nchrno) ans$samp_chrnos=t.chrnos # use all if try to use too many
+  if (t.nchrno==22) ans$samp_chrnos=t.chrnos[c(1,3,7,10,15,17)] # indices of chromosomes used in no-ancestry initial fit
+  if (t.nchrno!=22) ans$samp_chrnos=t.chrnos[seq_len(min(5L, t.nchrno))] # just use up to first 5
   ans$dr<-1/(ans$GpcM*100) # GpcM is #gridpoints per centiMorgan cM
   if (is.null(gens)) { # if not provided
     if (t.target!="simulated") gens=10 else gens=50 # this is less important now for phasing steps as we get lambda from init_Mu 
@@ -102,7 +100,10 @@ setup_data_etc=function(t.NUMI,t.target,t.chrnos,t.pops,A,datasource,EM,gens,rat
     warning("########## Turning off EM and specifying a single mixing date is not advised ########## ", immediate.=TRUE)
   if (MC==0) {
     MC=as.integer(detectCores()/2)
-    if (is.na(MC)) {MC=2;warning("########## using 2 cores as detectCores() has failed ########## ",immediate.=TRUE)} # use 2 if can't use detectCores() 
+    if (is.na(MC)) {MC=2L;warning("########## using 2 cores as detectCores() has failed ########## ",immediate.=TRUE)}
+    MC=max(1L, MC) # ensure at least 1 core on single-core machines
+    chk <- tolower(Sys.getenv("_R_CHECK_LIMIT_CORES_", ""))
+    if (nzchar(chk) && chk != "false") MC <- min(MC, 2L)
   }
   if (verbose) cat("using", MC, "cores\n")
   registerDoParallel(cores=MC)
@@ -116,31 +117,31 @@ setup_data_etc=function(t.NUMI,t.target,t.chrnos,t.pops,A,datasource,EM,gens,rat
   ans$G=tmp$G;ans$NN=tmp$NN;ans$maxmatchsize=tmp$maxmatchsize;ans$panels=tmp$panels
   if (t.target=="simulated")
     ans$g.true_anc=tmp$g.true_anc
+  # Clamp max.donors BEFORE checking against NUMP so prop.don is consistently adjusted
+  if (max.donors>ans$NUMP) max.donors<-ans$NUMP
   if (max.donors==ans$NUMP & prop.don<1)
   {
     warning("########## can't use prop.don<1 and all donors: setting prop.don to 1 ########## ", immediate.=TRUE)
     prop.don=1
   }
-  if (max.donors>ans$NUMP) max.donors<-ans$NUMP # try using less than NUMP
   if (min.donors>ans$NUMP) min.donors<-ans$NUMP 
   ans$min.donors=min.donors
   phi.theta<-0.2
   if (is.null(init.theta)) {
     ans$theta=rep(phi.theta/(phi.theta+max.donors/A), A) # as per Hapmix
   } else ans$theta=init.theta
-  #invsum=1/sum(1/(1:ans$NUMP));ans$theta<-rep(0.5*invsum/(ans$NUMP+invsum), A) # Watterson's estimator
   if (is.null(init.rho)) {
-      ans$rho=rep(1-exp(-Ne/(ans$NUMP/A)*ans$dr),A) # similar to HapMix choice but transformed; 1/A as this will include anc self-switches
+    ans$rho=rep(1-exp(-Ne/(ans$NUMP/A)*ans$dr),A) # similar to HapMix choice but transformed; 1/A as this will include anc self-switches
   } else ans$rho=init.rho
   if (LL<A) {stop("Can't fit more latent ancs than panels");}
   ##################################
   ans$alpha=list()
   for (ind in 1:ans$NUMI) {
-    if (!is.null(ratios)) {ans$alpha[[ind]]=ratios} else ans$alpha=rep(1/A,ans$NUMI)
+    ans$alpha[[ind]] <- if (!is.null(ratios)) ratios else rep(1/A, A)
   }
   ans$lambda=list()
   for (ind in 1:ans$NUMI) {
-    if (!is.null(gens)) {ans$lambda[[ind]]=gens} else ans$lambda[[ind]]=50
+    ans$lambda[[ind]] <- if (!is.null(gens)) gens else 50
   }
   if (is.null(init.PI)) {
     ans$PI<-create_PI(ans$alpha,ans$lambda,A,ans$dr,ans$NUMI)
@@ -150,7 +151,6 @@ setup_data_etc=function(t.NUMI,t.target,t.chrnos,t.pops,A,datasource,EM,gens,rat
     ans$alpha=tmp$alpha
     ans$lambda=tmp$lambda
   }
-  mutmat<-fmutmat(ans$theta, A, ans$maxmiss, ans$maxmatch)
   ##################################
   ans$Mu=matrix(1/ans$kLL,ans$kLL,A)
   ans$transitions<-list()
@@ -158,7 +158,6 @@ setup_data_etc=function(t.NUMI,t.target,t.chrnos,t.pops,A,datasource,EM,gens,rat
     ans$transitions[[ind]]<-s_trans(A,ans$kLL,ans$PI[[ind]],ans$Mu,ans$rho,ans$NL)
   if (!EM) total=1
   ans$total=total
-  # change next two lines perhaps
   ans$o.PI<-ans$PI;ans$o.alpha<-ans$alpha;ans$o.rho<-ans$rho;ans$o.lambda=ans$lambda
   ans$o.theta<-ans$theta;ans$o.phi.theta<-phi.theta
   ans$flips<-list()

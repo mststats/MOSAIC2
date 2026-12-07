@@ -1,20 +1,27 @@
-Package: MOSAIC
+Package: MOSAIC2
 Type: Package
-Title: MOSAIC Organises Segments of Ancestry In Chromosomes
-Version: 1.5.2
-Date: 2026-02-12
-Author: Michael Salter-Townshend
-Maintainer: Michael Salter-Townshend <michael.salter-townshend@ucd.ie>
-Description: MOSAIC is a package for inferring ancestry segments and characterizing admixture events from dense genotype data. 
-             Admixture involves a number of genetically differentiated groups coming together; MOSAIC jointly infers the demographic 
-	     history of the samples and properties of the admixing groups. The algorithm employs nested hidden Markov models to obtain 
-	     highly accurate ancestry estimation along the genome for each admixed individual. It does not require any prior knowledge 
-	     of the relationship between sub-groups of donor reference haplotypes and the unseen mixing ancestral populations which 
-	     MOSAIC infers terms of conditional "copying probabilities". 
+Title: Organises Segments of Ancestry in Chromosomes
+Version: 2.0
+Date: 2026-12-07
+Authors@R: person(given = "Michael",
+                  family = "Salter-Townshend",
+                  role = c("aut", "cre"),
+                  email = "michael.salter-townshend@ucd.ie")
+Description: Infers fine-scale local ancestry segments and characterizes
+    multi-way admixture events from dense phased haplotype data using a
+    two-layer Hidden Markov Model as described in Salter-Townshend and Myers
+    (2019) <doi:10.1534/genetics.119.302139>. Jointly estimates demographic
+    history, admixture timings via coancestry curves, recombination and
+    mutation parameters, phase-flip corrections, and stochastic copying
+    probabilities relating donor reference panels to unseen mixing ancestral
+    populations without requiring prior surrogate specification.
 URL: https://maths.ucd.ie/~mst/MOSAIC/
 License: GPL (>= 2)
-Imports: Rcpp, parallel, doParallel, foreach, ff, compiler, cluster, combinat, LaF, maps, bit
+Encoding: UTF-8
+ByteCompile: true
+Imports: Rcpp, parallel, doParallel, foreach, ff, compiler, cluster, combinat, maps, bit, ggplot2, grid, rlang, grDevices, stats, utils
 LinkingTo: Rcpp
 Suggests: knitr, rmarkdown
-VignetteBuilder: knitr
 NeedsCompilation: yes
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.0

@@ -1,10 +1,10 @@
 ######  OVERVIEW   ###############################################################################################
 MOSAIC is designed to run on the linux command line or within R. 
 You can install MOSAIC by running the command
-> R CMD INSTALL -l rlib MOSAIC_1.5.2.tar.gz
+> R CMD INSTALL -l rlib MOSAIC2_2.0.tar.gz
 where rlib is the location where you'd like to install the R package (e.g. /usr/lib/R/site-library/)
 or use 
-> install.packages("MOSAIC_1.5.2.tar.gz")
+> install.packages("MOSAIC2_2.0.tar.gz")
 within R
 
 This is once-off and compiles all C++ code for the Hidden Markov Models underlying MOSAIC. 
@@ -21,7 +21,7 @@ to see how to use MOSAIC. The only two arguments that must be provided are:
   (1) The name of the target admixed population 
   (2) The folder in which the data are stored (see below for details).
 MOSAIC may also be used in an interactive R session. First load the package
-> require(MOSAIC)
+> require(MOSAIC2)
 then use 
 > run_mosaic(target,folder,chromosomes,a,n) 
 # where "a" is the number of unseen mixing groups and n is the number of target individuals. Specifying n larger than
@@ -29,7 +29,7 @@ the number of individuals in the target file results in running MOSAIC on all of
 
 #######  INPUTS   ################################################################################################
 There should be a folder with 4 types of input file:
-1. phased haplotypes: "pop.genofile.chr" in the format #snps rows and #haps columns.
+1. phased haplotypes: "popgenofile.chr" in the format #snps rows and #haps columns.
 2. pop names: "sample.names" format unimportant apart from first column should have all the population names.
 3. snp files: "snpfile.chr" #snps rows and 6 columns of rsID, chr, distance, position, allele ?, allele ?. 
 4. recombination map: "rates.chr" 3 rows of #sites, position, cumulative recombination rate (in centiMorgans). 
@@ -48,22 +48,22 @@ You can also individually use:
 MOSAIC outputs local ancestry estimates along the genome to a file called localanc_$target_$a-way_$indfirst-$indlast_$chr1-$chrlast_etc.RData 
 in the folder MOSAIC_RESULTS/ (by default). Once you load this file and the file of the same name but without the localanc_ prefix in R you
 can convert to local ancestry at your SNP positions on the first chromosome you analysed using:
-> ans=grid_to_pos(localanc[[1]],loci,g.loc[[1]]) # where loci are the SNP positions you'd like to map back to.
+> ans=grid_to_pos_chr(localanc[[1]],loci,g.loc[[1]]) # where loci are the SNP positions you'd like to map back to.
 
 
 #######  EXAMPLES  ###############################################################################################
 The "extdata" folder contains example data for chromosomes 18 to 22 and a real-data example run of mosaic can be done using:
 $ Rscript mosaic.R Moroccan extdata/ -a 2 -n 2 -c 18:22
-Note that the extdata folder is in MOSAIC/inst/ in the source code but at installation-library/MOSAIC/ after installation of MOSAIC
+Note that the extdata folder is in MOSAIC2/inst/ in the source code but at installation-library/MOSAIC2/ after installation of MOSAIC2
 where installation-library is the location on your system where you have installed MOSAIC. 
 Alternatively, in an interactive R session you can use:
-> fpath=system.file("extdata", package="MOSAIC")
+> fpath=system.file("extdata", package="MOSAIC2")
 > mosaic.result=run_mosaic("Moroccan", fpath, 18:22, 2, 2)
 
 User defined simulations can also be provided by specifying a vector of populations:
 $ Rscript mosaic.R simulated extdata/ -c 18:22 -n 3 -p "English Mandenka"
 or equivalently in an interactive R session:
-> fpath=system.file("extdata", package="MOSAIC")
+> fpath=system.file("extdata", package="MOSAIC2")
 > mosaic.result=run_mosaic("simulated", fpath, 18:22, 2, 2, c("English","Mandenka"))
 Note that additional groups will be used as the donor panels but can also be specified manually as follows:
 > mosaic.result=run_mosaic("simulated", fpath, 18:22, 2, 2, c("English","Mandenka", "French", "Yoruba"))
@@ -99,26 +99,26 @@ to run_mosaic() within R.
 Specific starting values for the 4 sets of parameters can be set using init.PI, init.rho, init.Mu, and init.theta. 
 These could for example be final estimates from a previous MOSAIC run. You can either supply these as arguments to
 run_mosaic() in R:
-> fpath=system.file("extdata", package="MOSAIC")
+> fpath=system.file("extdata", package="MOSAIC2")
 > mosaic.result=run_mosaic("Moroccan", fpath, 18:21,A=2,NUMI=4) # run MOSAIC on chromosomes 18 to 21 only to estimate parameters
 > load("MOSAIC_RESULTS/Moroccan_2way_1-4_18-21_162_60_0.99_100.RData") # load the results. 
 # Note that you could also use attach(mosaic.result) for this, if still in the same R session 
 # or read parameters from the log file using paras=extract_paras(extract_log(EMlogfile)) 
-> fpath=system.file("extdata", package="MOSAIC")
-> mosaic.result22=run_mosaic("Moroccan", fpath, 22, A=2, NUMI=4, EM=F, init.PI=PI, init.rho=rho,init. Mu=Mu, init.theta=theta) 
+> fpath=system.file("extdata", package="MOSAIC2")
+> mosaic.result22=run_mosaic("Moroccan", fpath, 22, A=2, NUMI=4, EM=F, init.PI=PI, init.rho=rho, init.Mu=Mu, init.theta=theta) 
 # above line runs MOSAIC on chromosome 22 using the parameter estimates from the previous run as initial values and don't update via EM
 
 On the command line the parameters can be provided as strings containing values separated by spaces. For example:
 $ Rscript mosaic.R Moroccan extdata/ -a 2 -n 2 -c 22:22 --init.rho "0.09 0.09"  -p "English Mandenka"
 or (more usefully) you can extract values from the log file of a previous run and use that directly:
 $ logfile=MOSAIC_RESULTS/Moroccan_2way_1-4_18-21_162_60_2021_07_14_10:29:37_EMlog.out # replace with the log file generated by your MOSAIC run above
-$ PI_command='cat\(unlist\(MOSAIC::extract_paras\(MOSAIC::extract_log\(\"$logfile\"\)\)\$PI\)\)'
+$ PI_command='cat\(unlist\(MOSAIC2::extract_paras\(MOSAIC2::extract_log\(\"$logfile\"\)\)\$PI\)\)'
 $ PI=`eval Rscript -e $PI_command | cut -d " " -f 1-`
-$ Mu_command='cat\(c\(MOSAIC::extract_paras\(MOSAIC::extract_log\(\"$logfile\"\)\)\$Mu\)\)'
+$ Mu_command='cat\(c\(MOSAIC2::extract_paras\(MOSAIC2::extract_log\(\"$logfile\"\)\)\$Mu\)\)'
 $ Mu=`eval Rscript -e $Mu_command | cut -d " " -f 1-`
-$ rho_command='cat\(c\(MOSAIC::extract_paras\(MOSAIC::extract_log\(\"$logfile\"\)\)\$rho\)\)'
+$ rho_command='cat\(c\(MOSAIC2::extract_paras\(MOSAIC2::extract_log\(\"$logfile\"\)\)\$rho\)\)'
 $ rho=`eval Rscript -e $rho_command | cut -d " " -f 1-`
-$ theta_command='cat\(c\(MOSAIC::extract_paras\(MOSAIC::extract_log\(\"$logfile\"\)\)\$theta\)\)'
+$ theta_command='cat\(c\(MOSAIC2::extract_paras\(MOSAIC2::extract_log\(\"$logfile\"\)\)\$theta\)\)'
 $ theta=`eval Rscript -e $theta_command | cut -d " " -f 1-`
 $ Rscript mosaic.R Moroccan extdata/ -c 22:22 -a 2 -n 4 --noEM --init.PI "$PI" --init.Mu "$Mu" --init.rho "$rho" --init.theta "$theta"
 

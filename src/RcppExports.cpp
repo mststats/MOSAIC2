@@ -12,7 +12,7 @@ Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 
 // cppbackward
 void cppbackward(int k, int NUMA, int maxdonors, bool THIN, int NUMP, int L, int gl, int gu, int G, NumericVector transitions, List UMATCH, int max_umatch_size, List dw, List tw, IntegerVector gobs, NumericVector mutmat, int maxmiss, IntegerVector label, IntegerVector kndonors, IntegerVector donates, IntegerVector donatesr, IntegerVector flips, NumericVector backs, NumericVector scalefactor);
-RcppExport SEXP _MOSAIC_cppbackward(SEXP kSEXP, SEXP NUMASEXP, SEXP maxdonorsSEXP, SEXP THINSEXP, SEXP NUMPSEXP, SEXP LSEXP, SEXP glSEXP, SEXP guSEXP, SEXP GSEXP, SEXP transitionsSEXP, SEXP UMATCHSEXP, SEXP max_umatch_sizeSEXP, SEXP dwSEXP, SEXP twSEXP, SEXP gobsSEXP, SEXP mutmatSEXP, SEXP maxmissSEXP, SEXP labelSEXP, SEXP kndonorsSEXP, SEXP donatesSEXP, SEXP donatesrSEXP, SEXP flipsSEXP, SEXP backsSEXP, SEXP scalefactorSEXP) {
+RcppExport SEXP _MOSAIC2_cppbackward(SEXP kSEXP, SEXP NUMASEXP, SEXP maxdonorsSEXP, SEXP THINSEXP, SEXP NUMPSEXP, SEXP LSEXP, SEXP glSEXP, SEXP guSEXP, SEXP GSEXP, SEXP transitionsSEXP, SEXP UMATCHSEXP, SEXP max_umatch_sizeSEXP, SEXP dwSEXP, SEXP twSEXP, SEXP gobsSEXP, SEXP mutmatSEXP, SEXP maxmissSEXP, SEXP labelSEXP, SEXP kndonorsSEXP, SEXP donatesSEXP, SEXP donatesrSEXP, SEXP flipsSEXP, SEXP backsSEXP, SEXP scalefactorSEXP) {
 BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< int >::type k(kSEXP);
@@ -43,9 +43,65 @@ BEGIN_RCPP
     return R_NilValue;
 END_RCPP
 }
+// cpp_coancs_chr
+List cpp_coancs_chr(NumericVector localanc_ch, int A, int NUMA, int G, IntegerVector drange, bool diploid);
+RcppExport SEXP _MOSAIC2_cpp_coancs_chr(SEXP localanc_chSEXP, SEXP ASEXP, SEXP NUMASEXP, SEXP GSEXP, SEXP drangeSEXP, SEXP diploidSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericVector >::type localanc_ch(localanc_chSEXP);
+    Rcpp::traits::input_parameter< int >::type A(ASEXP);
+    Rcpp::traits::input_parameter< int >::type NUMA(NUMASEXP);
+    Rcpp::traits::input_parameter< int >::type G(GSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type drange(drangeSEXP);
+    Rcpp::traits::input_parameter< bool >::type diploid(diploidSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_coancs_chr(localanc_ch, A, NUMA, G, drange, diploid));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cpp_read_genofile
+IntegerMatrix cpp_read_genofile(std::string filename, IntegerVector locs, int col_start, int max_cols);
+RcppExport SEXP _MOSAIC2_cpp_read_genofile(SEXP filenameSEXP, SEXP locsSEXP, SEXP col_startSEXP, SEXP max_colsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< std::string >::type filename(filenameSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type locs(locsSEXP);
+    Rcpp::traits::input_parameter< int >::type col_start(col_startSEXP);
+    Rcpp::traits::input_parameter< int >::type max_cols(max_colsSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_read_genofile(filename, locs, col_start, max_cols));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cpp_unique_haps_mat
+List cpp_unique_haps_mat(IntegerMatrix H, int G, IntegerVector gmap);
+RcppExport SEXP _MOSAIC2_cpp_unique_haps_mat(SEXP HSEXP, SEXP GSEXP, SEXP gmapSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< IntegerMatrix >::type H(HSEXP);
+    Rcpp::traits::input_parameter< int >::type G(GSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type gmap(gmapSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_unique_haps_mat(H, G, gmap));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cpp_create_umatch
+List cpp_create_umatch(List dw_u, List tw_u, int G);
+RcppExport SEXP _MOSAIC2_cpp_create_umatch(SEXP dw_uSEXP, SEXP tw_uSEXP, SEXP GSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< List >::type dw_u(dw_uSEXP);
+    Rcpp::traits::input_parameter< List >::type tw_u(tw_uSEXP);
+    Rcpp::traits::input_parameter< int >::type G(GSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_create_umatch(dw_u, tw_u, G));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cpp_unique_haps
 List cpp_unique_haps(IntegerVector Y, int k, int S, int G, IntegerVector gmap, int maxgmap, List uhaps);
-RcppExport SEXP _MOSAIC_cpp_unique_haps(SEXP YSEXP, SEXP kSEXP, SEXP SSEXP, SEXP GSEXP, SEXP gmapSEXP, SEXP maxgmapSEXP, SEXP uhapsSEXP) {
+RcppExport SEXP _MOSAIC2_cpp_unique_haps(SEXP YSEXP, SEXP kSEXP, SEXP SSEXP, SEXP GSEXP, SEXP gmapSEXP, SEXP maxgmapSEXP, SEXP uhapsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -62,7 +118,7 @@ END_RCPP
 }
 // cppforback
 NumericVector cppforback(int maxdonors, bool THIN, int NUMP, int L, int G, IntegerVector ndonors, IntegerVector donates, NumericVector fors, NumericVector backs);
-RcppExport SEXP _MOSAIC_cppforback(SEXP maxdonorsSEXP, SEXP THINSEXP, SEXP NUMPSEXP, SEXP LSEXP, SEXP GSEXP, SEXP ndonorsSEXP, SEXP donatesSEXP, SEXP forsSEXP, SEXP backsSEXP) {
+RcppExport SEXP _MOSAIC2_cppforback(SEXP maxdonorsSEXP, SEXP THINSEXP, SEXP NUMPSEXP, SEXP LSEXP, SEXP GSEXP, SEXP ndonorsSEXP, SEXP donatesSEXP, SEXP forsSEXP, SEXP backsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -81,7 +137,7 @@ END_RCPP
 }
 // cppgforback
 NumericVector cppgforback(int maxdonors, int THIN, int kLL, int NUMP, IntegerVector label, int L, int G, IntegerVector ndonors, IntegerVector donates, NumericVector fors, NumericVector backs);
-RcppExport SEXP _MOSAIC_cppgforback(SEXP maxdonorsSEXP, SEXP THINSEXP, SEXP kLLSEXP, SEXP NUMPSEXP, SEXP labelSEXP, SEXP LSEXP, SEXP GSEXP, SEXP ndonorsSEXP, SEXP donatesSEXP, SEXP forsSEXP, SEXP backsSEXP) {
+RcppExport SEXP _MOSAIC2_cppgforback(SEXP maxdonorsSEXP, SEXP THINSEXP, SEXP kLLSEXP, SEXP NUMPSEXP, SEXP labelSEXP, SEXP LSEXP, SEXP GSEXP, SEXP ndonorsSEXP, SEXP donatesSEXP, SEXP forsSEXP, SEXP backsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -102,7 +158,7 @@ END_RCPP
 }
 // cppforward
 void cppforward(int k, int NUMA, int maxdonors, bool THIN, int NUMP, int kLL, int L, int gl, int gu, int G, NumericVector transitions, List UMATCH, int max_umatch_size, List dw, List tw, IntegerVector gobs, NumericVector mutmat, int maxmiss, NumericVector initProb, IntegerVector label, IntegerVector kndonors, IntegerVector donates, IntegerVector donatesl, IntegerVector flips, NumericVector fors, NumericVector sumfors, NumericVector scalefactor);
-RcppExport SEXP _MOSAIC_cppforward(SEXP kSEXP, SEXP NUMASEXP, SEXP maxdonorsSEXP, SEXP THINSEXP, SEXP NUMPSEXP, SEXP kLLSEXP, SEXP LSEXP, SEXP glSEXP, SEXP guSEXP, SEXP GSEXP, SEXP transitionsSEXP, SEXP UMATCHSEXP, SEXP max_umatch_sizeSEXP, SEXP dwSEXP, SEXP twSEXP, SEXP gobsSEXP, SEXP mutmatSEXP, SEXP maxmissSEXP, SEXP initProbSEXP, SEXP labelSEXP, SEXP kndonorsSEXP, SEXP donatesSEXP, SEXP donateslSEXP, SEXP flipsSEXP, SEXP forsSEXP, SEXP sumforsSEXP, SEXP scalefactorSEXP) {
+RcppExport SEXP _MOSAIC2_cppforward(SEXP kSEXP, SEXP NUMASEXP, SEXP maxdonorsSEXP, SEXP THINSEXP, SEXP NUMPSEXP, SEXP kLLSEXP, SEXP LSEXP, SEXP glSEXP, SEXP guSEXP, SEXP GSEXP, SEXP transitionsSEXP, SEXP UMATCHSEXP, SEXP max_umatch_sizeSEXP, SEXP dwSEXP, SEXP twSEXP, SEXP gobsSEXP, SEXP mutmatSEXP, SEXP maxmissSEXP, SEXP initProbSEXP, SEXP labelSEXP, SEXP kndonorsSEXP, SEXP donatesSEXP, SEXP donateslSEXP, SEXP flipsSEXP, SEXP forsSEXP, SEXP sumforsSEXP, SEXP scalefactorSEXP) {
 BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< int >::type k(kSEXP);
@@ -138,7 +194,7 @@ END_RCPP
 }
 // cppprobs
 List cppprobs(int k, int NUMA, int maxdonors, bool THIN, int L, int kLL, int NN, int NUMP, int G, IntegerVector label, NumericVector fors, NumericVector sumfors, NumericVector backs, NumericVector transitions, IntegerVector flips, NumericVector mutmat, int maxmiss, List UMATCH, int max_umatch_size, List dw, List tw, IntegerVector gobs, IntegerVector kndonors, IntegerVector donates, IntegerVector donatesl);
-RcppExport SEXP _MOSAIC_cppprobs(SEXP kSEXP, SEXP NUMASEXP, SEXP maxdonorsSEXP, SEXP THINSEXP, SEXP LSEXP, SEXP kLLSEXP, SEXP NNSEXP, SEXP NUMPSEXP, SEXP GSEXP, SEXP labelSEXP, SEXP forsSEXP, SEXP sumforsSEXP, SEXP backsSEXP, SEXP transitionsSEXP, SEXP flipsSEXP, SEXP mutmatSEXP, SEXP maxmissSEXP, SEXP UMATCHSEXP, SEXP max_umatch_sizeSEXP, SEXP dwSEXP, SEXP twSEXP, SEXP gobsSEXP, SEXP kndonorsSEXP, SEXP donatesSEXP, SEXP donateslSEXP) {
+RcppExport SEXP _MOSAIC2_cppprobs(SEXP kSEXP, SEXP NUMASEXP, SEXP maxdonorsSEXP, SEXP THINSEXP, SEXP LSEXP, SEXP kLLSEXP, SEXP NNSEXP, SEXP NUMPSEXP, SEXP GSEXP, SEXP labelSEXP, SEXP forsSEXP, SEXP sumforsSEXP, SEXP backsSEXP, SEXP transitionsSEXP, SEXP flipsSEXP, SEXP mutmatSEXP, SEXP maxmissSEXP, SEXP UMATCHSEXP, SEXP max_umatch_sizeSEXP, SEXP dwSEXP, SEXP twSEXP, SEXP gobsSEXP, SEXP kndonorsSEXP, SEXP donatesSEXP, SEXP donateslSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -173,7 +229,7 @@ END_RCPP
 }
 // cppswitches
 List cppswitches(int k, int NUMA, int maxdonors, bool THIN, int NUMP, int G, IntegerVector NL, IntegerVector label, NumericVector sumfors, NumericVector backs, NumericVector transitions, IntegerVector flips, NumericVector mutmat, int maxmiss, List UMATCH, int max_umatch_size, List dw, List tw, IntegerVector gobs, IntegerVector kndonors, IntegerVector donates);
-RcppExport SEXP _MOSAIC_cppswitches(SEXP kSEXP, SEXP NUMASEXP, SEXP maxdonorsSEXP, SEXP THINSEXP, SEXP NUMPSEXP, SEXP GSEXP, SEXP NLSEXP, SEXP labelSEXP, SEXP sumforsSEXP, SEXP backsSEXP, SEXP transitionsSEXP, SEXP flipsSEXP, SEXP mutmatSEXP, SEXP maxmissSEXP, SEXP UMATCHSEXP, SEXP max_umatch_sizeSEXP, SEXP dwSEXP, SEXP twSEXP, SEXP gobsSEXP, SEXP kndonorsSEXP, SEXP donatesSEXP) {
+RcppExport SEXP _MOSAIC2_cppswitches(SEXP kSEXP, SEXP NUMASEXP, SEXP maxdonorsSEXP, SEXP THINSEXP, SEXP NUMPSEXP, SEXP GSEXP, SEXP NLSEXP, SEXP labelSEXP, SEXP sumforsSEXP, SEXP backsSEXP, SEXP transitionsSEXP, SEXP flipsSEXP, SEXP mutmatSEXP, SEXP maxmissSEXP, SEXP UMATCHSEXP, SEXP max_umatch_sizeSEXP, SEXP dwSEXP, SEXP twSEXP, SEXP gobsSEXP, SEXP kndonorsSEXP, SEXP donatesSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -204,7 +260,7 @@ END_RCPP
 }
 // cppviterbi
 List cppviterbi(int k, int NUMA, int maxdonors, bool THIN, int NUMP, int kLL, int L, int G, NumericVector transitions, List UMATCH, int max_umatch_size, List dw, List tw, IntegerVector gobs, NumericVector mutmat, int maxmiss, NumericVector initProb, IntegerVector label, IntegerVector kndonors, IntegerVector donates, IntegerVector donatesl, IntegerVector flips);
-RcppExport SEXP _MOSAIC_cppviterbi(SEXP kSEXP, SEXP NUMASEXP, SEXP maxdonorsSEXP, SEXP THINSEXP, SEXP NUMPSEXP, SEXP kLLSEXP, SEXP LSEXP, SEXP GSEXP, SEXP transitionsSEXP, SEXP UMATCHSEXP, SEXP max_umatch_sizeSEXP, SEXP dwSEXP, SEXP twSEXP, SEXP gobsSEXP, SEXP mutmatSEXP, SEXP maxmissSEXP, SEXP initProbSEXP, SEXP labelSEXP, SEXP kndonorsSEXP, SEXP donatesSEXP, SEXP donateslSEXP, SEXP flipsSEXP) {
+RcppExport SEXP _MOSAIC2_cppviterbi(SEXP kSEXP, SEXP NUMASEXP, SEXP maxdonorsSEXP, SEXP THINSEXP, SEXP NUMPSEXP, SEXP kLLSEXP, SEXP LSEXP, SEXP GSEXP, SEXP transitionsSEXP, SEXP UMATCHSEXP, SEXP max_umatch_sizeSEXP, SEXP dwSEXP, SEXP twSEXP, SEXP gobsSEXP, SEXP mutmatSEXP, SEXP maxmissSEXP, SEXP initProbSEXP, SEXP labelSEXP, SEXP kndonorsSEXP, SEXP donatesSEXP, SEXP donateslSEXP, SEXP flipsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -236,18 +292,22 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_MOSAIC_cppbackward", (DL_FUNC) &_MOSAIC_cppbackward, 24},
-    {"_MOSAIC_cpp_unique_haps", (DL_FUNC) &_MOSAIC_cpp_unique_haps, 7},
-    {"_MOSAIC_cppforback", (DL_FUNC) &_MOSAIC_cppforback, 9},
-    {"_MOSAIC_cppgforback", (DL_FUNC) &_MOSAIC_cppgforback, 11},
-    {"_MOSAIC_cppforward", (DL_FUNC) &_MOSAIC_cppforward, 27},
-    {"_MOSAIC_cppprobs", (DL_FUNC) &_MOSAIC_cppprobs, 25},
-    {"_MOSAIC_cppswitches", (DL_FUNC) &_MOSAIC_cppswitches, 21},
-    {"_MOSAIC_cppviterbi", (DL_FUNC) &_MOSAIC_cppviterbi, 22},
+    {"_MOSAIC2_cppbackward", (DL_FUNC) &_MOSAIC2_cppbackward, 24},
+    {"_MOSAIC2_cpp_coancs_chr", (DL_FUNC) &_MOSAIC2_cpp_coancs_chr, 6},
+    {"_MOSAIC2_cpp_read_genofile", (DL_FUNC) &_MOSAIC2_cpp_read_genofile, 4},
+    {"_MOSAIC2_cpp_unique_haps_mat", (DL_FUNC) &_MOSAIC2_cpp_unique_haps_mat, 3},
+    {"_MOSAIC2_cpp_create_umatch", (DL_FUNC) &_MOSAIC2_cpp_create_umatch, 3},
+    {"_MOSAIC2_cpp_unique_haps", (DL_FUNC) &_MOSAIC2_cpp_unique_haps, 7},
+    {"_MOSAIC2_cppforback", (DL_FUNC) &_MOSAIC2_cppforback, 9},
+    {"_MOSAIC2_cppgforback", (DL_FUNC) &_MOSAIC2_cppgforback, 11},
+    {"_MOSAIC2_cppforward", (DL_FUNC) &_MOSAIC2_cppforward, 27},
+    {"_MOSAIC2_cppprobs", (DL_FUNC) &_MOSAIC2_cppprobs, 25},
+    {"_MOSAIC2_cppswitches", (DL_FUNC) &_MOSAIC2_cppswitches, 21},
+    {"_MOSAIC2_cppviterbi", (DL_FUNC) &_MOSAIC2_cppviterbi, 22},
     {NULL, NULL, 0}
 };
 
-RcppExport void R_init_MOSAIC(DllInfo *dll) {
+RcppExport void R_init_MOSAIC2(DllInfo *dll) {
     R_registerRoutines(dll, NULL, CallEntries, NULL, NULL);
     R_useDynamicSymbols(dll, FALSE);
 }

@@ -1,114 +1,159 @@
-// this performs the backward algorithm on the MOSAIC HMM 
+// this performs the backward algorithm on the MOSAIC HMM
+#include <vector>
+#include <algorithm>
 #include <Rcpp.h>
 using namespace Rcpp;
+
 // [[Rcpp::export]]
-void cppbackward(int k,int NUMA,int maxdonors,bool THIN,int NUMP,int L, int gl,int gu,
-    int G, NumericVector transitions,List UMATCH,int max_umatch_size,List dw,List tw,IntegerVector gobs,NumericVector mutmat,int maxmiss,
-    IntegerVector label,IntegerVector kndonors,IntegerVector donates,IntegerVector donatesr,
-    IntegerVector flips,NumericVector backs,NumericVector scalefactor)
+void cppbackward(int k, int NUMA, int maxdonors, bool THIN, int NUMP, int L, int gl, int gu,
+    int G, NumericVector transitions, List UMATCH, int max_umatch_size, List dw, List tw, IntegerVector gobs, NumericVector mutmat, int maxmiss,
+    IntegerVector label, IntegerVector kndonors, IntegerVector donates, IntegerVector donatesr,
+    IntegerVector flips, NumericVector backs, NumericVector scalefactor)
 {
-  int offset=(THIN ? maxdonors : 0); // setting offset=0 for maxdonors==NUMP => use single vector of donors
-  maxmiss=maxmiss+1; // the +1 is to make room for the zero
-  // end of arguments passed 
-  double tmpsum=0, tmpsum2=0.0;
-  int NNL=NUMP*L;
-  int i,l,g,dlk,lk2,lk,llk,ndonors=maxdonors;
-  int dg, glk, gum, gm, im,lm, ilk, lkl, il; // convenience indices for faster indexing
-  int h=k, otherh=((k%2) ? k+1 : k-1);
-  k=k-1;otherh=otherh-1; // move to c++ indexing
-  List ldw_w=as<List>(dw[0]), ltw_w=as<List>(tw[0]);
-  IntegerVector dw_w(NUMP); // many g will be blank, if obs then length is NUMP
-  IntegerVector tw_w(NUMA); // many g will be blank, if obs then length is NUMA
-  IntegerVector umatch(max_umatch_size); // many g will be blank, if obs then length is NUMA
-  IntegerVector dw_size=as<IntegerVector>(dw[1]);
-  IntegerVector dim(2); dim[0]=L; dim[1]=L;
-  Dimension d(dim);
-  NumericVector sumstates(d);
-  NumericVector emissions(NNL);
-  g=gu-1;
-  for (lk=0;lk<NUMP;lk++)
-    label[lk]=label[lk]-1;
-  if (gu==G) {
-    gm=g*maxdonors*L;
-    ndonors=kndonors[g];
-    for (l=0;l<L;l++) {
-      lm=l*maxdonors;
-      for (dlk=0;dlk<ndonors;dlk++) {
-	backs[gm+lm+dlk]=1.0;
-      }
-    }
-    scalefactor[g]=1.0/NNL;
+  (void)NUMA;
+  (void)max_umatch_size;
+  const int offset = (THIN ? maxdonors : 0); // setting offset=0 for maxdonors==NUMP => use single vector of donors
+  const int maxmiss1 = maxmiss + 1;          // the +1 is to make room for the zero
+  const int stride_g = maxdonors * L;
+  const int NNL = NUMP * L;
+  const int kLL = static_cast<int>(transitions.size() / (2 * L * L));
+
+  int otherh = ((k % 2) ? k + 1 : k - 1);
+  k = k - 1;
+  otherh = otherh - 1; // move to c++ indexing
+
+  List ldw_w = as<List>(dw["w"]);
+  List ltw_w = as<List>(tw["w"]);
+  const int* dw_size_ptr = INTEGER(dw["size"]);
+
+  // Local 0-indexed copy of label to avoid mutating caller's R vector
+  std::vector<int> lbl(NUMP);
+  const int* label_ptr = INTEGER(label);
+  for (int lk = 0; lk < NUMP; lk++) {
+    lbl[lk] = label_ptr[lk] - 1;
   }
 
-  for (g=gu-1;g>gl;g--) {
-    dw_w=as<IntegerVector>(ldw_w[g]); 
-    tw_w=as<IntegerVector>(ltw_w[g]); 
-    umatch=as<IntegerVector>(UMATCH[g]); 
-    gm=g*maxdonors*L;
-    ndonors=kndonors[g];
-    h=(flips[g] ? otherh : k); // if flips[g]==0 then h=same as was else with even k to k-1 and odd k to k+1
-    for (i=0;i<L;i++) {
-      lm=i*maxdonors;
-      im=i*NUMP;
-      for (l=0;l<L;l++)
-	sumstates[l*L+i]=0.0;
-      for (dlk=0;dlk<ndonors;dlk++) {
-	dg=g*offset+dlk; 
-	lk=donates[dg];
-	llk=label[lk];
-	il=im+lk;
-	lkl=2*L*(llk*L + i);
-	if (gobs[g]==0) 
-	{
-	  emissions[il]=1.0;
-	  for (l=0;l<L;l++) {
-	    ilk=lkl + l; // transition index
-	    sumstates[l*L+i]+=backs[gm+lm+dlk]*transitions[ilk];
-	  }
-	} else 
-	{
-	  gum=(tw_w[h])*dw_size[g]+dw_w[lk]; 
-	  glk=umatch[gum]; 
-	  emissions[il]=mutmat[maxmiss*L*glk+L*(gobs[g]-glk)+i]; // i appears here in case we want anc-specific theta
-	  for (l=0;l<L;l++) {
-	    ilk=lkl + l; // transition index
-	    sumstates[l*L+i]+=backs[gm+lm+dlk]*transitions[ilk]*emissions[il];
-	  }
-	}
+  const double* trans_ptr = REAL(transitions);
+  const double* mutmat_ptr = REAL(mutmat);
+  const int* gobs_ptr = INTEGER(gobs);
+  const int* kndonors_ptr = INTEGER(kndonors);
+  const int* donates_ptr = INTEGER(donates);
+  const int* donatesr_ptr = INTEGER(donatesr);
+  const int* flips_ptr = INTEGER(flips);
+  double* backs_ptr = REAL(backs);
+  double* scale_ptr = REAL(scalefactor);
+
+  std::vector<double> em_g(L * maxdonors);
+  std::vector<double> panel_be(kLL * L);
+  std::vector<double> row_switch_sum(L);
+
+  if (gu == G) {
+    const int g = gu - 1;
+    const int gm = g * stride_g;
+    const int ndonors = kndonors_ptr[g];
+    std::fill(backs_ptr + gm, backs_ptr + gm + stride_g, 0.0);
+    for (int l = 0; l < L; l++) {
+      double* bl = backs_ptr + gm + l * maxdonors;
+      for (int dlk = 0; dlk < ndonors; dlk++) {
+        bl[dlk] = 1.0;
       }
     }
-    ndonors=kndonors[g-1];
-    tmpsum=0;
-    for (dlk=0;dlk<ndonors;dlk++) {
-      dg=(g-1)*offset+dlk; 
-      lk=donates[dg];
-      llk=label[lk];
-      lk2=donatesr[dg];
-      for (l=0;l<L;l++) {
-	tmpsum2=0.0; // one per l and lk
-	for (i=0;i<L;i++) {
-	  lm=i*maxdonors;
-	  im=i*NUMP;
-	  il=im+lk;
-	  tmpsum2+=sumstates[l*L+i]; // add in all switch terms
-	  if (lk2!=-1) 
-	  {
-	    lkl=2*L*(llk*L + i);
-	    if (emissions[il]==0) emissions[il]=1.0; // this can happen if more donors here but no obs
-	    ilk=lkl + l; // transition index
-	    tmpsum2+=backs[gm+lm+lk2]*(transitions[ilk+L]-transitions[ilk])*emissions[il]; // remove wrong switch term
-	  }
-	}
-	if (tmpsum2<1.0e-32) tmpsum2=1.0e-32;
-	backs[gm-maxdonors*L+l*maxdonors+dlk]=tmpsum2; // -maxdonors*L takes us to g-1
-	tmpsum+=tmpsum2;
+    scale_ptr[g] = 1.0 / static_cast<double>(NNL);
+  }
+
+  for (int g = gu - 1; g > gl; g--) {
+    const int gobsg = gobs_ptr[g];
+    const int* dw_ptr = nullptr;
+    const int* tw_ptr = nullptr;
+    const int* umatch_ptr = nullptr;
+    int dw_sz = 0;
+    if (gobsg > 0) {
+      dw_ptr = INTEGER(VECTOR_ELT(ldw_w, g));
+      tw_ptr = INTEGER(VECTOR_ELT(ltw_w, g));
+      umatch_ptr = INTEGER(VECTOR_ELT(UMATCH, g));
+      dw_sz = dw_size_ptr[g];
+    }
+
+    const int gm = g * stride_g;
+    const int prev_gm = gm - stride_g;
+    const int next_ndonors = kndonors_ptr[g];
+    const int prev_ndonors = kndonors_ptr[g - 1];
+    const int h = (flips_ptr[g] ? otherh : k);
+    const int tw_h_offset = (gobsg > 0) ? (tw_ptr[h] * dw_sz) : 0;
+    const int g_off = g * offset;
+
+    std::fill(panel_be.begin(), panel_be.end(), 0.0);
+
+    // Step 1: O(next_ndonors * L) accumulation of backs * emissions per (panel, dest ancestry)
+    for (int dlk = 0; dlk < next_ndonors; dlk++) {
+      const int lk = donates_ptr[g_off + dlk];
+      const int llk = lbl[lk];
+      int glk = 0;
+      int mut_base = 0;
+      if (gobsg > 0) {
+        glk = umatch_ptr[tw_h_offset + dw_ptr[lk]];
+        mut_base = maxmiss1 * L * glk + L * (gobsg - glk);
+      }
+      double* pbe = panel_be.data() + llk * L;
+      for (int i = 0; i < L; i++) {
+        const double em = (gobsg == 0) ? 1.0 : mutmat_ptr[mut_base + i];
+        em_g[i * maxdonors + dlk] = em;
+        pbe[i] += backs_ptr[gm + i * maxdonors + dlk] * em;
       }
     }
-    scalefactor[g-1]=1.0/tmpsum;
-    for (l=0;l<L;l++) {
-      lm=l*maxdonors;
-      for (dlk=0;dlk<ndonors;dlk++) {
-	backs[gm-maxdonors*L+lm+dlk]*=scalefactor[g-1]; // -maxdonors*L takes us to g-1
+
+    // Step 2: O(kLL * L^2) total switch contribution per source ancestry l
+    for (int l = 0; l < L; l++) {
+      double rsw = 0.0;
+      for (int llk = 0; llk < kLL; llk++) {
+        const double* pbe = panel_be.data() + llk * L;
+        for (int i = 0; i < L; i++) {
+          rsw += pbe[i] * trans_ptr[2 * L * (llk * L + i) + l];
+        }
+      }
+      row_switch_sum[l] = rsw;
+    }
+
+    // Ensure unused donor slots stay zeroed
+    if (prev_ndonors < maxdonors) {
+      for (int l = 0; l < L; l++) {
+        std::fill(backs_ptr + prev_gm + l * maxdonors + prev_ndonors,
+                  backs_ptr + prev_gm + (l + 1) * maxdonors, 0.0);
+      }
+    }
+
+    // Step 3: O(prev_ndonors * L) update for g - 1
+    double tmpsum = 0.0;
+    const int prev_g_off = (g - 1) * offset;
+    for (int dlk = 0; dlk < prev_ndonors; dlk++) {
+      const int dg = prev_g_off + dlk;
+      const int lk = donates_ptr[dg];
+      const int llk = lbl[lk];
+      const int lk2 = donatesr_ptr[dg];
+      const bool has_same = (lk2 != -1 && lk2 < next_ndonors);
+
+      for (int l = 0; l < L; l++) {
+        double tmpsum2 = row_switch_sum[l];
+        if (has_same) {
+          // For i != l, transitions[l, TRUE, i, llk] == transitions[l, FALSE, i, llk],
+          // so only i == l has a non-zero same-haplotype adjustment.
+          const int ilk = 2 * L * (llk * L + l) + l;
+          tmpsum2 += backs_ptr[gm + l * maxdonors + lk2] *
+                     (trans_ptr[ilk + L] - trans_ptr[ilk]) *
+                     em_g[l * maxdonors + lk2];
+        }
+        if (tmpsum2 < 1.0e-32) tmpsum2 = 1.0e-32;
+        backs_ptr[prev_gm + l * maxdonors + dlk] = tmpsum2;
+        tmpsum += tmpsum2;
+      }
+    }
+
+    const double sf = (tmpsum > 0.0) ? (1.0 / tmpsum) : 1.0;
+    scale_ptr[g - 1] = sf;
+    for (int l = 0; l < L; l++) {
+      double* bl = backs_ptr + prev_gm + l * maxdonors;
+      for (int dlk = 0; dlk < prev_ndonors; dlk++) {
+        bl[dlk] *= sf;
       }
     }
   }

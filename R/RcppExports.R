@@ -2,34 +2,50 @@
 # Generator token: 10BE3573-1514-4C36-9D1C-5A225CD40393
 
 cppbackward <- function(k, NUMA, maxdonors, THIN, NUMP, L, gl, gu, G, transitions, UMATCH, max_umatch_size, dw, tw, gobs, mutmat, maxmiss, label, kndonors, donates, donatesr, flips, backs, scalefactor) {
-    invisible(.Call(`_MOSAIC_cppbackward`, k, NUMA, maxdonors, THIN, NUMP, L, gl, gu, G, transitions, UMATCH, max_umatch_size, dw, tw, gobs, mutmat, maxmiss, label, kndonors, donates, donatesr, flips, backs, scalefactor))
+    invisible(.Call(`_MOSAIC2_cppbackward`, k, NUMA, maxdonors, THIN, NUMP, L, gl, gu, G, transitions, UMATCH, max_umatch_size, dw, tw, gobs, mutmat, maxmiss, label, kndonors, donates, donatesr, flips, backs, scalefactor))
+}
+
+cpp_coancs_chr <- function(localanc_ch, A, NUMA, G, drange, diploid) {
+    .Call(`_MOSAIC2_cpp_coancs_chr`, localanc_ch, A, NUMA, G, drange, diploid)
+}
+
+cpp_read_genofile <- function(filename, locs, col_start = 1L, max_cols = -1L) {
+    .Call(`_MOSAIC2_cpp_read_genofile`, filename, locs, col_start, max_cols)
+}
+
+cpp_unique_haps_mat <- function(H, G, gmap) {
+    .Call(`_MOSAIC2_cpp_unique_haps_mat`, H, G, gmap)
+}
+
+cpp_create_umatch <- function(dw_u, tw_u, G) {
+    .Call(`_MOSAIC2_cpp_create_umatch`, dw_u, tw_u, G)
 }
 
 cpp_unique_haps <- function(Y, k, S, G, gmap, maxgmap, uhaps) {
-    .Call(`_MOSAIC_cpp_unique_haps`, Y, k, S, G, gmap, maxgmap, uhaps)
+    .Call(`_MOSAIC2_cpp_unique_haps`, Y, k, S, G, gmap, maxgmap, uhaps)
 }
 
 cppforback <- function(maxdonors, THIN, NUMP, L, G, ndonors, donates, fors, backs) {
-    .Call(`_MOSAIC_cppforback`, maxdonors, THIN, NUMP, L, G, ndonors, donates, fors, backs)
+    .Call(`_MOSAIC2_cppforback`, maxdonors, THIN, NUMP, L, G, ndonors, donates, fors, backs)
 }
 
 cppgforback <- function(maxdonors, THIN, kLL, NUMP, label, L, G, ndonors, donates, fors, backs) {
-    .Call(`_MOSAIC_cppgforback`, maxdonors, THIN, kLL, NUMP, label, L, G, ndonors, donates, fors, backs)
+    .Call(`_MOSAIC2_cppgforback`, maxdonors, THIN, kLL, NUMP, label, L, G, ndonors, donates, fors, backs)
 }
 
 cppforward <- function(k, NUMA, maxdonors, THIN, NUMP, kLL, L, gl, gu, G, transitions, UMATCH, max_umatch_size, dw, tw, gobs, mutmat, maxmiss, initProb, label, kndonors, donates, donatesl, flips, fors, sumfors, scalefactor) {
-    invisible(.Call(`_MOSAIC_cppforward`, k, NUMA, maxdonors, THIN, NUMP, kLL, L, gl, gu, G, transitions, UMATCH, max_umatch_size, dw, tw, gobs, mutmat, maxmiss, initProb, label, kndonors, donates, donatesl, flips, fors, sumfors, scalefactor))
+    invisible(.Call(`_MOSAIC2_cppforward`, k, NUMA, maxdonors, THIN, NUMP, kLL, L, gl, gu, G, transitions, UMATCH, max_umatch_size, dw, tw, gobs, mutmat, maxmiss, initProb, label, kndonors, donates, donatesl, flips, fors, sumfors, scalefactor))
 }
 
 cppprobs <- function(k, NUMA, maxdonors, THIN, L, kLL, NN, NUMP, G, label, fors, sumfors, backs, transitions, flips, mutmat, maxmiss, UMATCH, max_umatch_size, dw, tw, gobs, kndonors, donates, donatesl) {
-    .Call(`_MOSAIC_cppprobs`, k, NUMA, maxdonors, THIN, L, kLL, NN, NUMP, G, label, fors, sumfors, backs, transitions, flips, mutmat, maxmiss, UMATCH, max_umatch_size, dw, tw, gobs, kndonors, donates, donatesl)
+    .Call(`_MOSAIC2_cppprobs`, k, NUMA, maxdonors, THIN, L, kLL, NN, NUMP, G, label, fors, sumfors, backs, transitions, flips, mutmat, maxmiss, UMATCH, max_umatch_size, dw, tw, gobs, kndonors, donates, donatesl)
 }
 
 cppswitches <- function(k, NUMA, maxdonors, THIN, NUMP, G, NL, label, sumfors, backs, transitions, flips, mutmat, maxmiss, UMATCH, max_umatch_size, dw, tw, gobs, kndonors, donates) {
-    .Call(`_MOSAIC_cppswitches`, k, NUMA, maxdonors, THIN, NUMP, G, NL, label, sumfors, backs, transitions, flips, mutmat, maxmiss, UMATCH, max_umatch_size, dw, tw, gobs, kndonors, donates)
+    .Call(`_MOSAIC2_cppswitches`, k, NUMA, maxdonors, THIN, NUMP, G, NL, label, sumfors, backs, transitions, flips, mutmat, maxmiss, UMATCH, max_umatch_size, dw, tw, gobs, kndonors, donates)
 }
 
 cppviterbi <- function(k, NUMA, maxdonors, THIN, NUMP, kLL, L, G, transitions, UMATCH, max_umatch_size, dw, tw, gobs, mutmat, maxmiss, initProb, label, kndonors, donates, donatesl, flips) {
-    .Call(`_MOSAIC_cppviterbi`, k, NUMA, maxdonors, THIN, NUMP, kLL, L, G, transitions, UMATCH, max_umatch_size, dw, tw, gobs, mutmat, maxmiss, initProb, label, kndonors, donates, donatesl, flips)
+    .Call(`_MOSAIC2_cppviterbi`, k, NUMA, maxdonors, THIN, NUMP, kLL, L, G, transitions, UMATCH, max_umatch_size, dw, tw, gobs, mutmat, maxmiss, initProb, label, kndonors, donates, donatesl, flips)
 }
 

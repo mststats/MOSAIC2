@@ -24,8 +24,8 @@ pops=as.character(unique(allpops[,1]))
 write.table(allpops[,c(1,2,3)],file=file.path(pathout,"sample.names"),row.names=FALSE,col.names=FALSE,quote=FALSE)
 dip.pops=rep(allpops[,1],each=1)
 
-col.classes=c(rep("character",9));col.classes[9+which(keep)]="character"
-shapeithaps=read.table(file.path(pathin,hapsfile),colClasses=col.classes, skip=10) # remove haps without a population label
+col.classes=c(rep("character",9), rep("NULL", length(keep)));col.classes[9+which(keep)]="character"
+shapeithaps=read.table(file.path(pathin,hapsfile),colClasses=col.classes,comment.char="#") # skips any number of VCF '#' header lines
 for (j in 10:ncol(shapeithaps)) 
   shapeithaps[,j]=gsub("|", "", shapeithaps[,j], fixed=TRUE) # remove "|"s
 S=nrow(shapeithaps)
@@ -35,7 +35,7 @@ rsids=shapeithaps[,3]
 
 # create list to store populations
 for (i in 1:length(pops)) {
-  y=shapeithaps[,9+which(dip.pops==pops[i])]
+  y=shapeithaps[,9+which(dip.pops==pops[i]),drop=FALSE]
   write.table(y,file=file.path(pathout,paste0(pops[i],"genofile.",chrno)),sep="",col.names=FALSE,row.names=FALSE, quote=FALSE)
 }
 # create matrix of snps for which we have haplotypes

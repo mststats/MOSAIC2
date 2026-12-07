@@ -1,0 +1,8 @@
+\documentclass{article}
+\usepackage{pdfpages}
+%\VignetteIndexEntry{MOSAIC: Organises Segments of Ancestry in Chromosomes}
+%\VignetteEncoding{UTF-8}
+
+\begin{document}
+\includepdf[pages=-, fitpaper=true]{MOSAIC_static.pdf}
+\end{document}

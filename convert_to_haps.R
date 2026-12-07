@@ -37,15 +37,12 @@ Y=matrix(NaN,S,5+NN)
 Y[,1]=chrno;Y[,2]=snps[,1];Y[,3]=snps[,4];Y[,4]=snps[,5];Y[,5]=snps[,6]
 multigenos=list()
 for (i in 1:length(pops)) {
-  tmp<-scan(file.path(pathin,paste0(pops[i],"genofile.",chrno)),what="character",quiet=TRUE)
-  tmp<-strsplit(tmp,"")
-  allS<-length(tmp)
-  N2<-length(tmp[[1]])
   tmpfilename<-file.path(pathin,paste0(pops[i],"genofile.",chrno))
-  tmp<-scan(tmpfilename,what="character",quiet=TRUE,nlines=1)
-  N2<-nchar(tmp)
-  multigenos[[i]]=laf_open_fwf(tmpfilename, column_widths=rep(1,N2),column_types=rep("character",N2))
-  Y[,5+which(hap.pops==pops[i])]=matrix(sapply(multigenos[[i]][,], as.double), allS, N2)
+  first_line<-scan(tmpfilename,what="character",quiet=TRUE,nlines=1)
+  N2<-nchar(first_line)
+  laf_obj <- laf_open_fwf(tmpfilename, column_widths=rep(1,N2),column_types=rep("character",N2))
+  Y[,5+which(hap.pops==pops[i])]=as.matrix(laf_obj[,])
+  close(laf_obj)
 }
 write.table(Y,file=file.path(pathout,hapsfile),sep=" ", quote=FALSE, row.names=FALSE, col.names=FALSE)
 

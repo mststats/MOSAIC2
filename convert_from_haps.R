@@ -35,7 +35,7 @@ rsids=shapeithaps[,2]
 # create list to store populations
 for (i in 1:length(pops)) {
  y=shapeithaps[,5+which(hap.pops==pops[i])]
- write.table(y,file=file.path(pathout,paste0(pops[i],"genofile.",chrno)),sep="",col.names=FALSE,row.names=FALSE)
+ write.table(y,file=file.path(pathout,paste0(pops[i],"genofile.",chrno)),sep="",col.names=FALSE,row.names=FALSE,quote=FALSE)
 }
 # create matrix of snps for which we have haplotypes
 snps=matrix(NaN, S, 6) # same size as hapmix files, most will be left blank here

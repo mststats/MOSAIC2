@@ -1,21 +1,13 @@
-citHeader("To cite 'MOSAIC' in publications use:")
-     
-     citEntry(entry="Article",
-              title = "Fine-Scale Inference of Ancestry Segments Without Prior Knowledge of Admixing Groups",
-              author = personList(as.person("Michael Salter-Townshend"),
-                                  as.person("Simon Myers")),
-              year = "2019",
-              journal = "Genetics",     
-              volume = "212",
-              number = "3",
-              pages = " 869-889",
-	      doi = "10.1534/genetics.119.302139",
-	      issn = "0016-6731",
-	      URL = "https://doi.org/10.1534/genetics.119.302139",
-	      eprint = "https://www.genetics.org/content/genetics/212/3/869.full.pdf",
-              textVersion =
-              paste("Michael Salter-Townshend and Simon Myers (2019)",
-              "Fine-Scale Inference of Ancestry Segments Without Prior Knowledge of Admixing Groups",
-            "Genetics", 
-             "",  sep=" "))
-
+bibentry(
+  bibtype = "Article",
+  header  = "To cite 'MOSAIC2' in publications use:",
+  title   = "Fine-Scale Inference of Ancestry Segments Without Prior Knowledge of Admixing Groups",
+  author  = c(person("Michael", "Salter-Townshend"),
+              person("Simon", "Myers")),
+  year    = "2019",
+  journal = "Genetics",
+  volume  = "212",
+  number  = "3",
+  pages   = "869-889",
+  doi     = "10.1534/genetics.119.302139"
+)

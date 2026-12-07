@@ -2,6 +2,29 @@
 # and functions for calculating expected r^2 based on inferred local ancestry alone
 # haploid and diploid versions of all functions, for single chromosomes or genome wide
 
+#' Expected Local Ancestry Accuracy (r-squared) Without Ground Truth
+#'
+#' Computes expected squared correlation \eqn{\mathbf{E}[r^2]} between inferred
+#' posterior local ancestry probabilities and unseen true local ancestry, for
+#' diploid individuals (`dip_expected_fr2*`) or haploid chromosomes
+#' (`hap_expected_fr2*`), genome-wide, per individual/haplotype, or on a single
+#' chromosome.
+#'
+#' @param x List of `A x NUMA x G` posterior local ancestry arrays (one per
+#'   chromosome).
+#' @param ch Integer index into `x` specifying a single chromosome.
+#' @param ind Integer 1-based diploid individual index (`1` to `NUMA / 2`).
+#' @param k Integer 1-based haplotype index (`1` to `NUMA`).
+#'
+#' @return Numeric scalar in `[0, 1]` giving the expected \eqn{r^2} averaged
+#'   across ancestries.
+#' @export
+#'
+#' @examples
+#' la <- list(array(c(rep(c(0.95, 0.05), 20), rep(c(0.05, 0.95), 20)),
+#'                  dim = c(2, 2, 20)))
+#' dip_expected_fr2(la)
+#' hap_expected_fr2(la)
 dip_expected_fr2_chr_ind<-function(x,ch,ind)
 {
   tmpG=dim(x[[ch]])[3]
@@ -27,6 +50,9 @@ dip_expected_fr2_chr_ind<-function(x,ch,ind)
   }
   return(ans)
 }
+
+#' @rdname dip_expected_fr2_chr_ind
+#' @export
 dip_expected_fr2_ind<-function(x,ind)
 {
   vecG=sapply(x,function(y) dim(y)[3])
@@ -57,6 +83,9 @@ dip_expected_fr2_ind<-function(x,ind)
   }
   return(ans)
 }
+
+#' @rdname dip_expected_fr2_chr_ind
+#' @export
 dip_expected_fr2<-function(x) 
 {
   vecG=sapply(x,function(y) dim(y)[3])
@@ -95,6 +124,9 @@ dip_expected_fr2<-function(x)
   }
   return(ans)
 }
+
+#' @rdname dip_expected_fr2_chr_ind
+#' @export
 hap_expected_fr2_chr_k<-function(x,ch,k)
 {
   tmpG=dim(x[[ch]])[3]
@@ -112,6 +144,9 @@ hap_expected_fr2_chr_k<-function(x,ch,k)
   }
   return(ans)
 }
+
+#' @rdname dip_expected_fr2_chr_ind
+#' @export
 hap_expected_fr2_hap<-function(x,k)
 {
   vecG=sapply(x,function(y) dim(y)[3])
@@ -137,6 +172,9 @@ hap_expected_fr2_hap<-function(x,k)
   }
   return(ans)
 }
+
+#' @rdname dip_expected_fr2_chr_ind
+#' @export
 hap_expected_fr2<-function(x) 
 {
   NUMA=dim(x[[1]])[2]
@@ -166,73 +204,179 @@ hap_expected_fr2<-function(x)
   return(ans)
 }
 
+#' Sum Paired Haploid Local Ancestry Arrays into Diploid Dosages
+#'
+#' Collapses consecutive pairs of haplotypes `(2 * ind - 1, 2 * ind)` into
+#' expected diploid allele dosages in `[0, 2]` across all chromosomes (`dip`),
+#' on a single chromosome array (`dip_chr`), or for a single diploid individual
+#' on one chromosome (`dip_chr_ind`).
+#'
+#' @param x For `dip`, a list of `A x (2 * NUMI) x G` haploid local ancestry
+#'   arrays. For `dip_chr` and `dip_chr_ind`, a single `A x (2 * NUMI) x G`
+#'   array.
+#' @param ind Integer 1-based diploid individual index.
+#'
+#' @return For `dip`, a list of `A x NUMI x G` diploid dosage arrays; for
+#'   `dip_chr`, an `A x NUMI x G` array; for `dip_chr_ind`, an `A x 1 x G`
+#'   array.
+#' @export
+#'
+#' @examples
+#' la <- list(array(c(0.8, 0.2), dim = c(2, 4, 15)))
+#' dip_la <- dip(la)
 dip<-function(x) {
   ans=list()
   for (ch in 1:length(x)) {
-    ans[[ch]]=x[[ch]][,seq(1,dim(x[[ch]])[2],2),]+x[[ch]][,seq(2,dim(x[[ch]])[2],2),]
-    dim(ans[[ch]])=c(dim(x[[ch]])[1],dim(x[[ch]])[2]/2,dim(x[[ch]])[3])
+    ans[[ch]]=dip_chr(x[[ch]])
   }
   return(ans)
 }
-dip_chr<-function(x) {ans=x[,seq(1,dim(x)[2],2),]+x[,seq(2,dim(x)[2],2),];dim(ans)=c(dim(x)[1],dim(x)[2]/2,dim(x)[3]);ans}
-dip_chr_ind<-function(x,ind) {hap<-c(ind*2-1,ind*2);ans=x[,hap[1],]+x[,hap[2],];dim(ans)=c(dim(x)[1],1,dim(x)[3]);ans}
 
+#' @rdname dip
+#' @export
+dip_chr<-function(x) {
+  numa <- dim(x)[2]
+  if (numa %% 2L != 0L) stop("dip_chr requires an even number of haplotypes (diploid data)")
+  x[, seq(1L, numa, 2L), , drop=FALSE] + x[, seq(2L, numa, 2L), , drop=FALSE]
+}
+
+#' @rdname dip
+#' @export
+dip_chr_ind<-function(x,ind) {
+  hap <- c(ind*2L - 1L, ind*2L)
+  x[, hap[1L], , drop=FALSE] + x[, hap[2L], , drop=FALSE]
+}
+
+#' Correlation and Squared Correlation Between Two Local Ancestry Estimates
+#'
+#' Computes Pearson correlation (\eqn{r}, `*_fr*`) or squared correlation
+#' (\eqn{r^2}, `*_fr2*`) between two local ancestry lists (typically estimated
+#' `localanc` vs simulated truth `g.true_anc`), either for diploid dosages
+#' (`dip_*`) or haploid probabilities (`hap_*`), genome-wide, per
+#' individual/haplotype, or on a single chromosome.
+#'
+#' @param x,y Lists of `A x NUMA x G` local ancestry arrays of matching
+#'   dimensions.
+#' @param ch Integer chromosome list index.
+#' @param ind Integer 1-based diploid individual index.
+#' @param k Integer 1-based haplotype index.
+#'
+#' @return Numeric scalar giving \eqn{r^2} (`*_fr2*`) or \eqn{r} (`*_fr*`).
+#' @export
+#'
+#' @examples
+#' x <- list(array(c(0.9, 0.1, 0.2, 0.8), dim = c(2, 2, 10)))
+#' y <- list(array(c(1.0, 0.0, 0.0, 1.0), dim = c(2, 2, 10)))
+#' dip_fr2(x, y)
 dip_fr2_chr_ind<-function(x,y,ch,ind) 
 {
   return(cor(c(dip_chr_ind(x[[ch]],ind)), c(dip_chr_ind(y[[ch]],ind)))^2)
 }
+
+#' @rdname dip_fr2_chr_ind
+#' @export
 dip_fr2_ind<-function(x,y,ind) # correlation across all chromosomes, not average correlation across each chromosome
 {
   hap<-c(ind*2-1,ind*2)
   return(cor(c(unlist(lapply(x,function(xchr) dip_chr(xchr[,hap,])))),c(unlist(lapply(y,function(ychr) dip_chr(ychr[,hap,])))))^2)
 }
+
+#' @rdname dip_fr2_chr_ind
+#' @export
 dip_fr2<-function(x,y) 
 {
   return(cor(c(unlist(lapply(x,dip_chr))),c(unlist(lapply(y,dip_chr))))^2)
 }
 
+#' @rdname dip_fr2_chr_ind
+#' @export
 hap_fr2_chr_k<-function(x,y,ch,k) # mainly for debugging purposes. MOSAIC doesn't claim to be able to infer haplotypic local ancestry
 {
   return(cor(c(x[[ch]][,k,]), c(y[[ch]][,k,]))^2)
 }
+
+#' @rdname dip_fr2_chr_ind
+#' @export
 hap_fr2_k<-function(x,y,k) # mainly for debugging purposes. MOSAIC doesn't claim to be able to infer haplotypic local ancestry
 {
   return(cor(c(unlist(lapply(x,function(xchr) xchr[,k,]))),c(unlist(lapply(y,function(ychr) ychr[,k,]))))^2)
 }
+
+#' @rdname dip_fr2_chr_ind
+#' @export
 hap_fr2<-function(x,y) 
 {
   return(cor(c(unlist(x)),c(unlist(y)))^2)
 }
 
+#' @rdname dip_fr2_chr_ind
+#' @export
 dip_fr_chr_ind<-function(x,y,ch,ind) 
 {
   return(cor(c(dip_chr_ind(x[[ch]],ind)), c(dip_chr_ind(y[[ch]],ind))))
 }
+
+#' @rdname dip_fr2_chr_ind
+#' @export
 dip_fr_ind<-function(x,y,ind) # correlation across all chromosomes, not average correlation across each chromosome
 {
   hap<-c(ind*2-1,ind*2)
   return(cor(c(unlist(lapply(x,function(xchr) dip_chr(xchr[,hap,])))),c(unlist(lapply(y,function(ychr) dip_chr(ychr[,hap,]))))))
 }
+
+#' @rdname dip_fr2_chr_ind
+#' @export
 dip_fr<-function(x,y) 
 {
   return(cor(c(unlist(lapply(x,dip_chr))),c(unlist(lapply(y,dip_chr)))))
 }
 
+#' @rdname dip_fr2_chr_ind
+#' @export
 hap_fr_chr_k<-function(x,y,ch,k) # mainly for debugging purposes. MOSAIC doesn't claim to be able to infer haplotypic local ancestry
 {
   return(cor(c(x[[ch]][,k,]), c(y[[ch]][,k,])))
 }
+
+#' @rdname dip_fr2_chr_ind
+#' @export
 hap_fr_k<-function(x,y,k) # mainly for debugging purposes. MOSAIC doesn't claim to be able to infer haplotypic local ancestry
 {
   return(cor(c(unlist(lapply(x,function(xchr) xchr[,k,]))),c(unlist(lapply(y,function(ychr) ychr[,k,])))))
 }
+
+#' @rdname dip_fr2_chr_ind
+#' @export
 hap_fr<-function(x,y) 
 {
   return(cor(c(unlist(x)),c(unlist(y))))
 }
 
 
-# checked with:
+#' Simulate Realised Local Ancestries and Verify Expected r-squared Calibration
+#'
+#' Draws `reps` binary 2-way local ancestry realisations from posterior
+#' probabilities `t.localanc` (`sim_from_local`) and plots `ggplot2` histograms
+#' comparing empirical haploid and diploid \eqn{r^2} values against analytical
+#' \eqn{\mathbf{E}[r^2]} (`sim_test_calcs`).
+#'
+#' @param t.localanc List of `2 x NUMA x G` posterior local ancestry arrays.
+#' @param reps Integer number of Monte Carlo replicates (default `100`).
+#' @param XLIM Logical retained for backwards compatibility (default `TRUE`).
+#'
+#' @return
+#' \itemize{
+#'   \item `sim_from_local`: List of `reps` simulated `2 x NUMA x G` binary
+#'     local ancestry lists.
+#'   \item `sim_test_calcs`: A faceted `ggplot` object.
+#' }
+#' @export
+#'
+#' @examples
+#' set.seed(1)
+#' la <- list(array(c(rep(c(0.9, 0.1), 15), rep(c(0.2, 0.8), 15)),
+#'                  dim = c(2, 2, 30)))
+#' p <- sim_test_calcs(la, reps = 20)
 sim_from_local=function(t.localanc, reps=100) {
   if (dim(t.localanc[[1]])[1]!=2) 
     stop("only works for 2-way for now")
@@ -250,26 +394,27 @@ sim_from_local=function(t.localanc, reps=100) {
   }
   return(ans)
 }
+
+#' @rdname sim_from_local
+#' @export
 sim_test_calcs=function(t.localanc, reps=100, XLIM=TRUE) {
   tmp=sim_from_local(t.localanc,reps)
   tmp1=sapply(tmp, function(x) hap_fr2(t.localanc,x))
   tmp2=sapply(tmp, function(x) dip_fr2(t.localanc,x))
-  #tmp2=sapply(tmp, function(x) cov(unlist(t.localanc),unlist(x))^2)#/(sapply(tmp,var())*var(unlist(lapply(t.localanc,dip_chr))))
   v1=hap_expected_fr2(t.localanc)
   v2=dip_expected_fr2(t.localanc)
-  xlim1=range(c(tmp1,v1))
-  xlim2=range(c(tmp2,v2))
-  par(mfrow=c(1,2))
-  if (XLIM) {
-    hist(tmp1,20,xlim=xlim1,main="haploid")
-    abline(v=v1,col=2,lwd=2)
-    hist(tmp2,20,xlim=xlim2,main="diploid")
-    abline(v=v2,col=2,lwd=2)
-  }
-  if (!XLIM){
-    hist(tmp1,20,main="haploid")
-    abline(v=v1,col=2,lwd=2)
-    hist(tmp2,20,main="diploid")
-    abline(v=v2,col=2,lwd=2)
-  }
+  df <- rbind(
+    data.frame(r2 = tmp1, mode = factor("haploid", levels = c("haploid", "diploid"))),
+    data.frame(r2 = tmp2, mode = factor("diploid", levels = c("haploid", "diploid")))
+  )
+  exp_df <- data.frame(
+    expected = c(v1, v2),
+    mode = factor(c("haploid", "diploid"), levels = c("haploid", "diploid"))
+  )
+  ggplot(df, aes(x = .data$r2)) +
+    geom_histogram(bins = 20, fill = "grey80", colour = "grey30") +
+    geom_vline(data = exp_df, aes(xintercept = .data$expected), colour = "red", linewidth = 1) +
+    facet_wrap(~mode, scales = "free") +
+    labs(x = expression(r^2), y = "count") +
+    theme_mosaic(base_size = 11)
 }

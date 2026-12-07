@@ -57,7 +57,7 @@ The `extdata` folder packaged with MOSAIC contains example human data for chromo
 As inputs MOSAIC requires:
 
 - Phased haplotypes for reference panels and target (admixed) individuals (MOSAIC attempts to detect and correct phasing errors in targets): 
-these should be named `pop.genofile.chr` where pop is the population (panel) name and chr is the chromosome index.  
+these should be named `popgenofile.chr` where pop is the population (panel) name and chr is the chromosome index.  
 All entries should be $0,1,?$ indicating ref, alt, or missing entries respectively. The rows are \#snps and the columns are \#haps. 
 **Note that there should be no spaces in these files.**
 
@@ -91,7 +91,7 @@ involving 2-way admixture between English and Mandenkan genomes $30$ generations
 on chromosomes $18$ to $22$. 
 When the seed is set in *R* as below, identical results and plots should be obtained.
 ```{r}
-require(MOSAIC)
+require(MOSAIC2)
 set.seed(123)
 ```
 
@@ -101,7 +101,7 @@ Rscript mosaic.R simulated extdata/ -c 18:22 -n 3 -p "English Mandenka" --gens 3
 ```
 or equivalently in an interactive *R* session:
 ```{r, eval=T, echo=T}
-fpath=system.file("extdata", package="MOSAIC")
+fpath=system.file("extdata", package="MOSAIC2")
 mosaic.result=run_mosaic("simulated", fpath, chrnos=18:22, A=2, NUMI=3,
                          pops=c("English","Mandenka"), gens=30)
 ```
@@ -188,7 +188,7 @@ Inferred Coancestry Curves. `dr` is the gap in genetic distance between successi
 You can use inbuilt bootstrapping functions to estimate the uncertainty around the dates. The bootstrapping can be done over individuals (fast):
 ```{r, fig.height=4.2, message=FALSE}
 bi.fit.cc=bootstrap_individuals_coanc_curves(acoancs, dr, alpha) 
-hist(unlist(bi.fit.cc$boot.gens), xlab="generations",main="bootstrap individuals") 
+plot_bootstrap_dates(bi.fit.cc, main="bootstrap individuals") 
 ```  
 
 A bimodal distribution can occur as some individuals may have fewer ancestry switches than expected. 
@@ -196,10 +196,10 @@ A bimodal distribution can occur as some individuals may have fewer ancestry swi
  
 -----------
 
-Another method is to bootstrap over all chromosomes (mixed across individuals) as this is the real unit of sampling. This is **far** slower as the coancestry curves need to be refitted based on the localanc estimates:
+Another method is to bootstrap over all chromosomes (mixed across individuals) as this is the real unit of sampling:
 ```{r, fig.height=4.2, message=FALSE}
 bc.fit.cc=bootstrap_chromosomes_coanc_curves(acoancs, dr, localanc, alpha) 
-hist(unlist(bc.fit.cc$boot.gens), xlab="generations",main="bootstrap chromosomes") 
+plot_bootstrap_dates(bc.fit.cc, main="bootstrap chromosomes") 
 ```  
 
 This is a tighter distribution around the generations value used to simulate the admixed individuals. 
@@ -208,16 +208,14 @@ This is a tighter distribution around the generations value used to simulate the
 -----------
  
 
-Look at the $2^{nd}$ individuals first chromosome:
+Look at the $2^{nd}$ individual's first chromosome:
 ```{r, fig.height=2.5}
 chr=1
 ind=2
-dipplot(chr,ind,g.loc[[chr]],ind,localanc,xlab=paste("Position on Chromosome",chrnos[chr]),ylab="")
-mp=axTicks(1,axp=round(c(min(g.loc[[chr]]),max(g.loc[[chr]]),5)))
-axis(1,at=mp,labels=signif(mp,3))
+dipplot(chr,ind,g.loc[[chr]]*1e-6,A,localanc,xlab=paste("Mb Position on Chromosome",chrnos[chr]),ylab="")
 ```  
 
-Local ancestry estimates. The second and third line add details to the axes, etc. 
+Local ancestry estimates returned as a `ggplot2` object (which can be further customized with `+ theme(...)`, `+ labs(...)`, etc.). 
 \
  
 -----------
@@ -278,14 +276,14 @@ which calculates $r^2$ across all target individuals and all chromosomes analyse
 The above calculations and plots show local ancestry along evenly spaced gridpoints on recombination distances. You can get 
 local ancestry estimates at the SNP positions using:
 ```{r}
-fpath=system.file("extdata", package="MOSAIC")
+fpath=system.file("extdata", package="MOSAIC2")
 local_pos=grid_to_pos(localanc, fpath, g.loc, chrnos)
 ```
 where the SNP positions you'd like to map back are read from the relevant `snpfile`s to and this is for the first chromosome for which local ancestry has been estimated.
 Naturally, local ancestry estimation accuracy will be slightly different at the SNP positions (typically higher as these are where we have genotype information)
 
 ```{r}
-fpath=system.file("extdata", package="MOSAIC")
+fpath=system.file("extdata", package="MOSAIC2")
 true_anc_pos=grid_to_pos(g.true_anc, fpath, g.loc, chrnos)
 dip_fr2(local_pos,true_anc_pos)
 ```
@@ -298,7 +296,7 @@ These could for example be final estimates from a previous MOSAIC run. You can e
 run_mosaic() in R:
 ```{r, eval=F, echo=T}
 # run MOSAIC on chromosomes 18 to 21 only to estimate parameters
-fpath=system.file("extdata", package="MOSAIC")
+fpath=system.file("extdata", package="MOSAIC2")
 mosaic.result=run_mosaic("Moroccan", fpath, 18:21,A=2,NUMI=4) 
 load("MOSAIC_RESULTS/Moroccan_2way_1-4_18-21_162_60_0.99_100.RData") # load the results. 
 # Note that you could also use attach(mosaic.result) for this, if still in the same R session 
@@ -316,13 +314,13 @@ Rscript mosaic.R Moroccan extdata/ -a 2 -n 2 -c 22:22 --init.rho "0.09 0.09"
 Or (more usefully) you can extract values from the log file of a previous run and use that directly:
 ```{bash, eval=F, echo=T}
 logfile=MOSAIC_RESULTS/Moroccan_2way_1-4_18-21_162_60_2021_11_10_10:29:37_EMlog.out 
-PI_command='cat\(unlist\(MOSAIC::extract_paras\(MOSAIC::extract_log\(\"$logfile\"\)\)\$PI\)\)'
+PI_command='cat\(unlist\(MOSAIC2::extract_paras\(MOSAIC2::extract_log\(\"$logfile\"\)\)\$PI\)\)'
 PI=`eval Rscript -e $PI_command | cut -d " " -f 1-`
-Mu_command='cat\(c\(MOSAIC::extract_paras\(MOSAIC::extract_log\(\"$logfile\"\)\)\$Mu\)\)'
+Mu_command='cat\(c\(MOSAIC2::extract_paras\(MOSAIC2::extract_log\(\"$logfile\"\)\)\$Mu\)\)'
 Mu=`eval Rscript -e $Mu_command | cut -d " " -f 1-`
-rho_command='cat\(c\(MOSAIC::extract_paras\(MOSAIC::extract_log\(\"$logfile\"\)\)\$rho\)\)'
+rho_command='cat\(c\(MOSAIC2::extract_paras\(MOSAIC2::extract_log\(\"$logfile\"\)\)\$rho\)\)'
 rho=`eval Rscript -e $rho_command | cut -d " " -f 1-`
-theta_command='cat\(c\(MOSAIC::extract_paras\(MOSAIC::extract_log\(\"$logfile\"\)\)\$theta\)\)'
+theta_command='cat\(c\(MOSAIC2::extract_paras\(MOSAIC2::extract_log\(\"$logfile\"\)\)\$theta\)\)'
 theta=`eval Rscript -e $theta_command | cut -d " " -f 1-`
 Rscript mosaic.R Moroccan extdata/ -c 22:22 -a 2 -n 4 --noEM --init.PI "$PI" 
   --init.Mu "$Mu" --init.rho "$rho" --init.theta "$theta"
@@ -330,7 +328,7 @@ Rscript mosaic.R Moroccan extdata/ -c 22:22 -a 2 -n 4 --noEM --init.PI "$PI"
 
 * MOSAIC will use any additional groups found in the extdata folder as donor panels but these can also be specified manually as follows:
 ```{r, eval=FALSE, echo=T}
-fpath=system.file("extdata", package="MOSAIC")
+fpath=system.file("extdata", package="MOSAIC2")
 mosaic.result=run_mosaic("simulated", fpath, 18:22, A=2, NUMI=3,
 			 pops=c("English","Mandenka", "French", "Yoruba"))
 ```
